@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=travel-record-binding">
+  <link rel="stylesheet" href="style.css?v=travel-record-film">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -205,17 +205,7 @@
           <button type="button" class="diary-page-nav prev" id="diaryPrevBtn" aria-label="前の日"><i class="fa-solid fa-chevron-left"></i></button>
           <div class="diary-book" id="diaryBook"></div>
           <button type="button" class="diary-intro" id="diaryIntro" hidden aria-label="本を開く演出をスキップ">
-            <span class="diary-intro-book" aria-hidden="true">
-              <span class="diary-intro-sheet"></span>
-              <span class="diary-intro-sheet"><span class="diary-sheet-fold"><span class="diary-sheet-edge"></span></span></span>
-              <span class="diary-intro-sheet"><span class="diary-sheet-fold"><span class="diary-sheet-edge"></span></span></span>
-              <span class="diary-intro-sheet"><span class="diary-sheet-fold"><span class="diary-sheet-edge"></span></span></span>
-              <span class="diary-intro-board"><span class="diary-intro-cover">
-                <span class="diary-cover-corners"></span>
-                <span class="diary-cover-seal"><i class="fa-solid fa-compass"></i></span>
-                <span class="diary-cover-title" lang="en">Travel<br>Record</span>
-              </span></span>
-            </span>
+            <video id="diaryIntroVideo" src="travel-record-intro.mp4" preload="metadata" muted playsinline aria-hidden="true"></video>
             <span class="diary-intro-hint">タップしてスキップ</span>
           </button>
           <button type="button" class="diary-page-nav next" id="diaryNextBtn" aria-label="次の日"><i class="fa-solid fa-chevron-right"></i></button>
@@ -1572,6 +1562,6 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="script.js?v=diary-intro"></script>
+<script src="script.js?v=travel-record-film"></script>
 </body>
 </html>

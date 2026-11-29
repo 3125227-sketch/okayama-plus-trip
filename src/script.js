@@ -2207,11 +2207,15 @@ function diaryMemoKey(date) { return `okatari_diary_memo_${currentUser?.userId |
 function diaryDates() { return [...new Set(myDiaryPosts().map(p => p.diaryDate))].sort((a,b) => b.localeCompare(a)); }
 const diarySpreadLayout = window.matchMedia("(width > 700px)");
 const diaryReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const diaryIntroVideo = document.getElementById("diaryIntroVideo");
+let diaryIntroTimeout;
 
 function finishDiaryIntro() {
   const intro = document.getElementById("diaryIntro");
   if (intro.hidden) return;
   intro.hidden = true;
+  clearTimeout(diaryIntroTimeout);
+  diaryIntroVideo.pause();
   document.getElementById("diaryBook").inert = false;
 }
 
@@ -2219,13 +2223,18 @@ function startDiaryIntro() {
   if (diaryReducedMotion.matches) return;
   document.getElementById("diaryBook").inert = true;
   document.getElementById("diaryIntro").hidden = false;
+  diaryIntroVideo.currentTime = 0;
+  const playbackTimeout = setTimeout(finishDiaryIntro, 8000);
+  diaryIntroTimeout = playbackTimeout;
+  diaryIntroVideo.play().catch(() => {
+    if (diaryIntroTimeout === playbackTimeout) finishDiaryIntro();
+  });
 }
 
 const diaryIntro = document.getElementById("diaryIntro");
 diaryIntro.addEventListener("click", finishDiaryIntro);
-diaryIntro.addEventListener("animationend", event => {
-  if (event.target === diaryIntro && event.animationName === "diaryIntroReveal") finishDiaryIntro();
-});
+diaryIntroVideo.addEventListener("ended", finishDiaryIntro);
+diaryIntroVideo.addEventListener("error", finishDiaryIntro);
 diaryReducedMotion.addEventListener("change", event => {
   if (event.matches) finishDiaryIntro();
 });
