@@ -703,12 +703,12 @@ body {
   z-index: 3;
   display: grid;
   justify-items: center;
-  align-content: start;
+  align-content: center;
   gap: 18px;
-  padding: 45px 16px 20px;
+  padding: 26px 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--bg-surface, #fffdf6);
+  background: radial-gradient(ellipse at center, #fffcf3, #ede3cf);
   color: var(--text-secondary, #475569);
   cursor: pointer;
   animation: diaryIntroReveal 2s linear both;
@@ -717,9 +717,10 @@ body {
 .diary-intro-book {
   position: relative;
   display: block;
-  width: min(72%, 520px);
-  height: clamp(160px, 30vh, 255px);
+  width: min(100%, 400px, 66vh);
+  aspect-ratio: 5 / 4;
   perspective: 1100px;
+  animation: diaryIntroApproach 2s cubic-bezier(.3, .65, .35, 1) both;
 }
 .diary-intro-cover, .diary-intro-sheet {
   position: absolute;
@@ -733,25 +734,42 @@ body {
   align-content: center;
   justify-items: center;
   gap: 12px;
-  border: 3px double #c5ab70;
-  background: linear-gradient(100deg, #18423c, #28615a);
+  border: 1px solid #ac8b52;
+  background:
+    repeating-linear-gradient(0deg, #ffffff09 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, #102e29, #28564b 12%, #1a4037);
   color: #fff1c7;
-  box-shadow: 4px 9px 15px #30271942;
+  box-shadow: inset 0 0 0 5px #163932, inset 0 0 0 6px #b59860, 4px 9px 15px #30271955;
   font-family: Georgia, "Yu Mincho", serif;
-  font-size: clamp(17px, 3vw, 28px);
-  animation: diaryTurnCover .72s .18s ease-in-out both;
+  font-size: clamp(14px, 4vw, 25px);
+  letter-spacing: .035em;
+  animation: diaryTurnCover .46s .38s ease-in-out both;
 }
-.diary-intro-cover i { font-size: 1.25em; }
+.diary-intro-cover i { font-size: 1.55em; color: #dabe80; }
 .diary-intro-sheet {
   border: 1px solid #cbb897;
   background: repeating-linear-gradient(#fff9e9 0 19px, #eadfc7 19px 20px);
   box-shadow: 3px 5px 10px #30271926;
-  animation: diaryTurnSheet .48s ease-in-out both;
+  animation: diaryTurnSheet .26s ease-in-out both;
 }
-.diary-intro-sheet:nth-child(1) { animation-delay: 1.23s; }
-.diary-intro-sheet:nth-child(2) { animation-delay: 1.05s; }
-.diary-intro-sheet:nth-child(3) { animation-delay: .87s; }
-.diary-intro-sheet:nth-child(4) { animation-delay: .69s; }
+.diary-intro-sheet:nth-child(1) {
+  animation: none;
+  box-shadow: 3px 5px 0 #d9caab, -3px 5px 0 #d9caab, 0 12px 25px #30271942;
+}
+.diary-intro-sheet:nth-child(1)::before {
+  content: "";
+  position: absolute;
+  inset: -1px 100% -1px auto;
+  width: 100%;
+  border-radius: 9px 2px 2px 9px;
+  border: 1px solid #cbb897;
+  background: repeating-linear-gradient(#fff9e9 0 19px, #eadfc7 19px 20px);
+  transform-origin: right center;
+  animation: diaryIntroOpenBase .46s .38s ease-in-out both;
+}
+.diary-intro-sheet:nth-child(2) { animation-delay: .94s; }
+.diary-intro-sheet:nth-child(3) { animation-delay: .85s; }
+.diary-intro-sheet:nth-child(4) { animation-delay: .76s; }
 .diary-intro-hint { font-size: 12px; font-weight: 700; }
 @keyframes diaryTurnCover {
   0% { transform: rotateY(0); }
@@ -764,8 +782,16 @@ body {
   100% { transform: rotateY(-165deg); opacity: 0; }
 }
 @keyframes diaryIntroReveal {
-  0%, 80% { opacity: 1; }
+  0%, 77% { opacity: 1; }
   100% { opacity: 0; }
+}
+@keyframes diaryIntroOpenBase {
+  from { transform: rotateY(170deg); opacity: 0; }
+  to { transform: rotateY(0); opacity: 1; }
+}
+@keyframes diaryIntroApproach {
+  0%, 58% { transform: scale(1); }
+  100% { transform: scale(1.16); }
 }
 
 .route-mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
