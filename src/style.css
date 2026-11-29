@@ -794,6 +794,78 @@ body {
   100% { transform: scale(1.16); }
 }
 
+/* 革装の旅帳と、めくれる羊皮紙 */
+.diary-intro {
+  background: radial-gradient(ellipse at 50% 42%, #f5e7c6 0%, #d7bb8a 63%, #ae8b5b 100%);
+}
+.diary-intro-cover {
+  --cover-gold: #d6b471;
+  gap: clamp(10px, 4%, 23px);
+  align-content: center;
+  border-color: #674027;
+  background:
+    radial-gradient(ellipse at 55% 34%, #853f37 0%, transparent 64%),
+    repeating-linear-gradient(23deg, #ffffff06 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, #291311, #602921 12%, #48221d 93%, #301610);
+  box-shadow: inset 0 0 0 5px #431e17, inset 0 0 0 6px #997343, 7px 12px 20px #3a211d66;
+}
+.diary-cover-corners {
+  position: absolute;
+  inset: 8%;
+  pointer-events: none;
+  border: 1px solid #bb955660;
+  background:
+    radial-gradient(circle at 0 0, var(--cover-gold) 1px, transparent 2px) top left,
+    radial-gradient(circle at 100% 0, var(--cover-gold) 1px, transparent 2px) top right,
+    radial-gradient(circle at 0 100%, var(--cover-gold) 1px, transparent 2px) bottom left,
+    radial-gradient(circle at 100% 100%, var(--cover-gold) 1px, transparent 2px) bottom right;
+  background-repeat: no-repeat;
+  background-size: 14px 14px;
+}
+.diary-cover-corners::before, .diary-cover-corners::after {
+  content: "◆";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--cover-gold);
+  font-size: 10px;
+}
+.diary-cover-corners::before { top: 5%; }
+.diary-cover-corners::after { bottom: 5%; }
+.diary-cover-seal {
+  display: grid;
+  place-items: center;
+  width: 2.45em;
+  aspect-ratio: 1;
+  border: 3px double var(--cover-gold);
+  border-radius: 50%;
+  background: #341a16aa;
+  box-shadow: 0 0 0 3px #d6b47125, 0 3px 8px #24110f99;
+}
+.diary-cover-seal i { font-size: 1.14em; }
+.diary-cover-title {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: #f4d99c;
+  font-size: 1.17em;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: .07em;
+  text-shadow: 0 2px 2px #24110f;
+}
+.diary-intro-sheet, .diary-intro-sheet:nth-child(1)::before {
+  border-color: #b89a67;
+  background:
+    radial-gradient(ellipse at 50% 34%, transparent 46%, #ad78383d 100%),
+    repeating-linear-gradient(#f8e9c9 0 18px, #e4cba0 18px 19px);
+}
+.diary-intro-hint {
+  padding: 5px 12px;
+  border: 1px solid #91633766;
+  border-radius: 999px;
+  background: #f9e9c8b3;
+  color: #573a27;
+}
+
 .route-mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 .mode-tab { padding: 8px 16px; border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: var(--radius-md); font-size: 12px; cursor: pointer; font-weight: 500; color: var(--text-secondary); }
 .mode-tab.active { border-color: var(--primary-accent); color: var(--primary-accent); font-weight: 600; background: #fdf2f6; }
