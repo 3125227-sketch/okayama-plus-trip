@@ -693,6 +693,8 @@ body {
   /* 最新側のページを右に置き、スマホと同じ読み順を保つ。 */
   .diary-book > .left-page { grid-area: 1 / 2; border-left: 2px solid #e1d8c3; box-shadow: inset 12px 0 16px -16px #5c513b; }
   .diary-book > .right-page { grid-area: 1 / 1; border-left: 0; box-shadow: none; }
+  .diary-book.diary-latest-single > .left-page { grid-area: 1 / 1; border-left: 0; box-shadow: none; }
+  .diary-book.diary-latest-single > .right-page { grid-area: 1 / 2; border-left: 2px solid #e1d8c3; box-shadow: inset 12px 0 16px -16px #5c513b; }
 }
 
 .route-mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; }

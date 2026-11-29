@@ -2200,6 +2200,18 @@ function myDiaryPosts() {
 }
 function diaryMemoKey(date) { return `okatari_diary_memo_${currentUser?.userId || "guest"}_${date}`; }
 function diaryDates() { return [...new Set(myDiaryPosts().map(p => p.diaryDate))].sort((a,b) => b.localeCompare(a)); }
+const diarySpreadLayout = window.matchMedia("(width > 700px)");
+
+function diarySpreadStart(dates, index) {
+  // 奇数なら最新日の見開きだけが１日分。残りは古い日から２日ずつ組む。
+  const offset = dates.length % 2;
+  return index < offset ? 0 : index - (index - offset) % 2;
+}
+
+diarySpreadLayout.addEventListener("change", () => {
+  if (document.getElementById("tabDiary")?.classList.contains("active")) renderDiaryBook();
+});
+
 function renderDiaryBook(opening = false) {
   const book = document.getElementById("diaryBook");
   if (!book) return;
@@ -2207,24 +2219,33 @@ function renderDiaryBook(opening = false) {
   const dates = diaryDates();
   if (!dates.length) { book.innerHTML = '<div class="diary-empty"><i class="fa-solid fa-book-open"></i><b>まだ旅のページがありません</b><span>スポットを投稿すると、その日のアルバムが自動で作られます。</span></div>'; return; }
   if (!diarySelectedDate || !dates.includes(diarySelectedDate)) diarySelectedDate = dates[0];
-  const posts = myDiaryPosts().filter(p => p.diaryDate === diarySelectedDate);
-  const day = new Date(`${diarySelectedDate}T00:00:00`);
-  const memo = localStorage.getItem(diaryMemoKey(diarySelectedDate)) || "";
   const dateIndex = dates.indexOf(diarySelectedDate);
-  const secondDate = dates[dateIndex + 1] || null;
+  const spreadStart = diarySpreadLayout.matches ? diarySpreadStart(dates, dateIndex) : dateIndex;
+  const firstDate = dates[spreadStart];
+  const latestOnItsOwn = diarySpreadLayout.matches && dates.length % 2 === 1 && spreadStart === 0;
+  const posts = myDiaryPosts().filter(p => p.diaryDate === firstDate);
+  const day = new Date(`${firstDate}T00:00:00`);
+  const memo = localStorage.getItem(diaryMemoKey(firstDate)) || "";
+  const secondDate = diarySpreadLayout.matches && !latestOnItsOwn ? dates[spreadStart + 1] : null;
   const secondDay = secondDate ? new Date(`${secondDate}T00:00:00`) : null;
   const secondPosts = secondDate ? myDiaryPosts().filter(p => p.diaryDate === secondDate) : [];
   const secondMemo = secondDate ? (localStorage.getItem(diaryMemoKey(secondDate)) || "") : "";
   const photos = posts.map(post => `<button class="diary-photo" type="button" data-post-id="${post.id}"><img src="${(post.images || [])[0] || post.image_url}" alt="${post.title}"><span>${post.title}</span></button>`).join("");
   book.className = `diary-book ${opening ? "opening" : ""}`;
+  book.classList.toggle("diary-latest-single", latestOnItsOwn);
   const secondPage = secondDate ? `<article class="diary-page right-page"><div class="diary-date"><span>${secondDay.toLocaleDateString("ja-JP", { month:"long", day:"numeric" })}</span><b>${secondDay.toLocaleDateString("ja-JP", { weekday:"long" })}</b></div><div class="diary-route-line"><i class="fa-solid fa-location-dot"></i>${secondPosts.map(p => `<span>${p.title}</span>`).join('<i class="fa-solid fa-arrow-right"></i>')}</div><div class="diary-photo-cluster">${secondPosts.map(post=>`<button class="diary-photo" type="button" data-post-id="${post.id}"><img src="${(post.images||[])[0]||post.image_url}" alt="${post.title}"><span>${post.title}</span></button>`).join("")}</div><label class="diary-memo-label">TODAY'S NOTE <button type="button" class="edit-diary-memo" data-date="${secondDate}"><i class="fa-regular fa-pen-to-square"></i> 編集</button></label><p class="diary-memo compact">${secondMemo || "この日の出来事をメモしておこう。"}</p></article>` : `<article class="diary-page right-page diary-blank-page"><div class="diary-blank-mark"><i class="fa-solid fa-feather-pointed"></i><span>Next journey</span></div><p>次の旅のページは、投稿すると自動で増えていきます。</p></article>`;
-  book.innerHTML = `<article class="diary-page left-page"><div class="diary-date"><span>${day.toLocaleDateString("ja-JP", { month:"long", day:"numeric" })}</span><b>${day.toLocaleDateString("ja-JP", { weekday:"long" })}</b></div><div class="diary-route-line"><i class="fa-solid fa-location-dot"></i>${posts.map(p => `<span>${p.title}</span>`).join('<i class="fa-solid fa-arrow-right"></i>')}</div><div class="diary-photo-cluster">${photos}</div><label class="diary-memo-label">TODAY'S NOTE <button type="button" class="edit-diary-memo" data-date="${diarySelectedDate}"><i class="fa-regular fa-pen-to-square"></i> 編集</button></label><p class="diary-memo compact">${memo || "この日の出来事をメモしておこう。"}</p></article>${secondPage}`;
+  book.innerHTML = `<article class="diary-page left-page"><div class="diary-date"><span>${day.toLocaleDateString("ja-JP", { month:"long", day:"numeric" })}</span><b>${day.toLocaleDateString("ja-JP", { weekday:"long" })}</b></div><div class="diary-route-line"><i class="fa-solid fa-location-dot"></i>${posts.map(p => `<span>${p.title}</span>`).join('<i class="fa-solid fa-arrow-right"></i>')}</div><div class="diary-photo-cluster">${photos}</div><label class="diary-memo-label">TODAY'S NOTE <button type="button" class="edit-diary-memo" data-date="${firstDate}"><i class="fa-regular fa-pen-to-square"></i> 編集</button></label><p class="diary-memo compact">${memo || "この日の出来事をメモしておこう。"}</p></article>${secondPage}`;
   book.querySelectorAll(".diary-photo").forEach(button => button.onclick = () => { const post = postsData.find(p => String(p.id) === button.dataset.postId); if (post) openDetail(post); });
   book.querySelectorAll(".edit-diary-memo").forEach(button => button.onclick = () => { const date = button.dataset.date; const currentMemo = localStorage.getItem(diaryMemoKey(date)) || ""; const next = prompt("この日の出来事をメモ", currentMemo); if (next !== null) { localStorage.setItem(diaryMemoKey(date), next); renderDiaryBook(); } });
   setTimeout(() => book.classList.remove("opening"), 700);
 }
 function changeDiaryDay(delta) {
-  const dates = diaryDates(); const index = dates.indexOf(diarySelectedDate); const spreadSize = window.innerWidth > 700 ? 2 : 1; const next = dates[index + (delta * spreadSize)];
+  const dates = diaryDates();
+  const index = dates.indexOf(diarySelectedDate);
+  if (index < 0) return;
+  const start = diarySpreadLayout.matches ? diarySpreadStart(dates, index) : index;
+  const size = diarySpreadLayout.matches && !(start === 0 && dates.length % 2 === 1) ? 2 : 1;
+  const next = dates[delta > 0 ? start + size : start - 1];
   if (next) { diarySelectedDate = next; renderDiaryBook(true); }
 }
 function openDiaryCalendar() {
