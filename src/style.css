@@ -689,6 +689,12 @@ body {
 .diary-calendar-list { display:grid; gap:8px; }.diary-calendar-day { padding:13px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; text-align:left; font-weight:700; cursor:pointer; }.diary-calendar-day.active { border-color:#0f766e; background:#ecfdf5; color:#0f766e; }
 @media(max-width:700px) { .diary-book-shell { padding:0; }.diary-book { grid-template-columns:1fr; min-height:500px; }.diary-page.right-page { display:none; }.diary-page { padding:22px; }.diary-page-nav { top:auto; bottom:-62px; }.diary-page-nav.prev { left:26%; }.diary-page-nav.next { right:26%; }.diary-photo { width:105px; }.diary-photo img { width:95px; height:95px; } }
 
+@media (width > 700px) {
+  /* 最新側のページを右に置き、スマホと同じ読み順を保つ。 */
+  .diary-book > .left-page { grid-area: 1 / 2; border-left: 2px solid #e1d8c3; box-shadow: inset 12px 0 16px -16px #5c513b; }
+  .diary-book > .right-page { grid-area: 1 / 1; border-left: 0; box-shadow: none; }
+}
+
 .route-mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 .mode-tab { padding: 8px 16px; border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: var(--radius-md); font-size: 12px; cursor: pointer; font-weight: 500; color: var(--text-secondary); }
 .mode-tab.active { border-color: var(--primary-accent); color: var(--primary-accent); font-weight: 600; background: #fdf2f6; }
