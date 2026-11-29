@@ -918,8 +918,6 @@ function setupNavigation() {
     item.addEventListener("click", () => {
       const tabId = item.getAttribute("data-tab");
       if (!tabId) return;
-      const enteringDiary = tabId === "tabDiary" && !document.getElementById("tabDiary").classList.contains("active");
-      if (tabId !== "tabDiary") finishDiaryIntro();
 
       navElements.forEach(n => n.classList.remove("active"));
       document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => el.classList.add("active"));
@@ -961,10 +959,7 @@ function setupNavigation() {
           updateMapMarkers();
         }, 200);
       }
-      if (tabId === "tabDiary") {
-        renderDiaryBook();
-        if (enteringDiary) startDiaryIntro();
-      }
+      if (tabId === "tabDiary") renderDiaryBook();
       if (tabId === "tabRoutes") renderRouteSpotCheckboxes();
       if (tabId === "tabAccounts") renderUserSearch(allUsersData);
       if (tabId === "tabAchievements") {
@@ -2206,39 +2201,6 @@ function myDiaryPosts() {
 function diaryMemoKey(date) { return `okatari_diary_memo_${currentUser?.userId || "guest"}_${date}`; }
 function diaryDates() { return [...new Set(myDiaryPosts().map(p => p.diaryDate))].sort((a,b) => b.localeCompare(a)); }
 const diarySpreadLayout = window.matchMedia("(width > 700px)");
-const diaryReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const diaryIntroVideo = document.getElementById("diaryIntroVideo");
-let diaryIntroTimeout;
-
-function finishDiaryIntro() {
-  const intro = document.getElementById("diaryIntro");
-  if (intro.hidden) return;
-  intro.hidden = true;
-  clearTimeout(diaryIntroTimeout);
-  diaryIntroVideo.pause();
-  document.getElementById("diaryBook").inert = false;
-}
-
-function startDiaryIntro() {
-  if (diaryReducedMotion.matches) return;
-  document.getElementById("diaryBook").inert = true;
-  document.getElementById("diaryIntro").hidden = false;
-  diaryIntroVideo.currentTime = 0;
-  const playbackTimeout = setTimeout(finishDiaryIntro, 8000);
-  diaryIntroTimeout = playbackTimeout;
-  diaryIntroVideo.play().catch(() => {
-    if (diaryIntroTimeout === playbackTimeout) finishDiaryIntro();
-  });
-}
-
-const diaryIntro = document.getElementById("diaryIntro");
-diaryIntro.addEventListener("click", finishDiaryIntro);
-diaryIntroVideo.addEventListener("ended", finishDiaryIntro);
-diaryIntroVideo.addEventListener("error", finishDiaryIntro);
-diaryReducedMotion.addEventListener("change", event => {
-  if (event.matches) finishDiaryIntro();
-});
-
 function diarySpreadStart(dates, index) {
   // 奇数なら最新日の見開きだけが１日分。残りは古い日から２日ずつ組む。
   const offset = dates.length % 2;
@@ -2277,7 +2239,6 @@ function renderDiaryBook(opening = false) {
   setTimeout(() => book.classList.remove("opening"), 700);
 }
 function changeDiaryDay(delta) {
-  if (!diaryIntro.hidden) return;
   const dates = diaryDates();
   const index = dates.indexOf(diarySelectedDate);
   if (index < 0) return;
