@@ -697,6 +697,77 @@ body {
   .diary-book.diary-latest-single > .right-page { grid-area: 1 / 2; border-left: 2px solid #e1d8c3; box-shadow: inset 12px 0 16px -16px #5c513b; }
 }
 
+.diary-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 18px;
+  padding: 45px 16px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg-surface, #fffdf6);
+  color: var(--text-secondary, #475569);
+  cursor: pointer;
+  animation: diaryIntroReveal 2s linear both;
+}
+.diary-intro[hidden] { display: none; }
+.diary-intro-book {
+  position: relative;
+  display: block;
+  width: min(72%, 520px);
+  height: clamp(160px, 30vh, 255px);
+  perspective: 1100px;
+}
+.diary-intro-cover, .diary-intro-sheet {
+  position: absolute;
+  inset: 0 0 0 50%;
+  border-radius: 2px 9px 9px 2px;
+  transform-origin: left center;
+  backface-visibility: visible;
+}
+.diary-intro-cover {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  border: 3px double #c5ab70;
+  background: linear-gradient(100deg, #18423c, #28615a);
+  color: #fff1c7;
+  box-shadow: 4px 9px 15px #30271942;
+  font-family: Georgia, "Yu Mincho", serif;
+  font-size: clamp(17px, 3vw, 28px);
+  animation: diaryTurnCover .72s .18s ease-in-out both;
+}
+.diary-intro-cover i { font-size: 1.25em; }
+.diary-intro-sheet {
+  border: 1px solid #cbb897;
+  background: repeating-linear-gradient(#fff9e9 0 19px, #eadfc7 19px 20px);
+  box-shadow: 3px 5px 10px #30271926;
+  animation: diaryTurnSheet .48s ease-in-out both;
+}
+.diary-intro-sheet:nth-child(1) { animation-delay: 1.23s; }
+.diary-intro-sheet:nth-child(2) { animation-delay: 1.05s; }
+.diary-intro-sheet:nth-child(3) { animation-delay: .87s; }
+.diary-intro-sheet:nth-child(4) { animation-delay: .69s; }
+.diary-intro-hint { font-size: 12px; font-weight: 700; }
+@keyframes diaryTurnCover {
+  0% { transform: rotateY(0); }
+  78% { opacity: 1; }
+  100% { transform: rotateY(-172deg); opacity: 0; }
+}
+@keyframes diaryTurnSheet {
+  0% { transform: rotateY(0); }
+  82% { opacity: 1; }
+  100% { transform: rotateY(-165deg); opacity: 0; }
+}
+@keyframes diaryIntroReveal {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 .route-mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
 .mode-tab { padding: 8px 16px; border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: var(--radius-md); font-size: 12px; cursor: pointer; font-weight: 500; color: var(--text-secondary); }
 .mode-tab.active { border-color: var(--primary-accent); color: var(--primary-accent); font-weight: 600; background: #fdf2f6; }
