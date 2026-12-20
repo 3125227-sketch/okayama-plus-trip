@@ -4398,12 +4398,49 @@ function setupEventListeners() {
   const avatarControls = document.getElementById("avatarAdjustControls");
   const avatarPosY = document.getElementById("avatarPosY");
   const avatarZoom = document.getElementById("avatarZoom");
+  let avatarPositionX = 0.5;
+  const avatarPointers = new Map();
+  const avatarPreview = document.getElementById("settingsAvatarPreview");
+  avatarPreview.style.touchAction = "none";
+  avatarPreview.addEventListener("pointerdown", event => {
+    if (!rawAvatarImg) return;
+    avatarPreview.setPointerCapture(event.pointerId);
+    avatarPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  });
+  avatarPreview.addEventListener("pointermove", event => {
+    const previous = avatarPointers.get(event.pointerId);
+    if (!previous || !rawAvatarImg) return;
+    const other = [...avatarPointers.entries()].find(([id]) => id !== event.pointerId)?.[1];
+    if (other) {
+      const before = Math.hypot(previous.x - other.x, previous.y - other.y);
+      const after = Math.hypot(event.clientX - other.x, event.clientY - other.y);
+      if (before > 0) avatarZoom.value = Math.min(4, Math.max(1, Number(avatarZoom.value) * after / before));
+    } else {
+      const size = avatarPreview.clientWidth;
+      const crop = Math.min(rawAvatarImg.width, rawAvatarImg.height) / Number(avatarZoom.value);
+      const horizontalRange = rawAvatarImg.width - crop;
+      const verticalRange = rawAvatarImg.height - crop;
+      if (horizontalRange > 0) avatarPositionX = Math.min(1, Math.max(0, avatarPositionX - (event.clientX - previous.x) * crop / size / horizontalRange));
+      if (verticalRange > 0) avatarPosY.value = Math.min(100, Math.max(0, Number(avatarPosY.value) - (event.clientY - previous.y) * crop / size / verticalRange * 100));
+    }
+    avatarPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    renderCroppedAvatar();
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    avatarPreview.addEventListener(type, event => avatarPointers.delete(event.pointerId));
+  }
+  avatarPreview.addEventListener("wheel", event => {
+    if (!rawAvatarImg) return;
+    event.preventDefault();
+    avatarZoom.value = Math.min(4, Math.max(1, Number(avatarZoom.value) * Math.exp(-event.deltaY * 0.001)));
+    renderCroppedAvatar();
+  }, { passive: false });
 
   function renderCroppedAvatar() {
     if (!rawAvatarImg) return;
     const canvas = document.createElement("canvas");
-    canvas.width = 150;
-    canvas.height = 150;
+    canvas.width = 400;
+    canvas.height = 400;
     const ctx = canvas.getContext("2d");
 
     const zoom = parseFloat(avatarZoom ? avatarZoom.value : 1) || 1;
@@ -4413,7 +4450,7 @@ function setupEventListeners() {
     let h = rawAvatarImg.height;
 
     let cropSize = Math.min(w, h) / zoom;
-    let sx = (w - cropSize) / 2;
+    let sx = (w - cropSize) * avatarPositionX;
     let sy = (h - cropSize) * posYPercent;
 
     if (sx < 0) sx = 0;
@@ -4421,7 +4458,7 @@ function setupEventListeners() {
     if (sx + cropSize > w) sx = w - cropSize;
     if (sy + cropSize > h) sy = h - cropSize;
 
-    ctx.drawImage(rawAvatarImg, sx, sy, cropSize, cropSize, 0, 0, 150, 150);
+    ctx.drawImage(rawAvatarImg, sx, sy, cropSize, cropSize, 0, 0, 400, 400);
     currentAvatarBase64 = canvas.toDataURL("image/jpeg", 0.85);
 
     const prev = document.getElementById("settingsAvatarPreview");
@@ -4439,6 +4476,8 @@ function setupEventListeners() {
         image.onload = function() {
           if (avatarIn.files[0] !== file) return;
           rawAvatarImg = image;
+          avatarPositionX = 0.5;
+          avatarPointers.clear();
           avatarPosY.value = 50;
           avatarZoom.value = 1;
           if (avatarControls) avatarControls.style.display = "flex";

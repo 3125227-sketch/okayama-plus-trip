@@ -1528,6 +1528,10 @@ body:has(#tabDm.active) .mobile-bottom-nav {
 .account-settings-card .form-group:last-child { margin-bottom: 0; }
 #settingsUserId { background: #f1f5f9; }
 #settingsAvatarInput { max-width: 100%; }
+#tabSettings .avatar-preview-circle { width: 220px; height: 220px; max-width: 100%; border: 3px solid #fff; box-shadow: 0 0 0 1px #cbd5e1, 0 8px 25px #0f172a15; cursor: grab; user-select: none; }
+#tabSettings .avatar-preview-circle:active { cursor: grabbing; }
+#tabSettings .avatar-preview-circle img { pointer-events: none; user-select: none; }
+#tabSettings .avatar-crop-controls { gap: 9px; padding: 16px; margin: 16px 0; border-radius: 12px; background: #f8fafc; }
 .account-settings-actions {
   display: flex;
   align-items: center;
