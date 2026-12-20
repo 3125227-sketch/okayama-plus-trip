@@ -326,6 +326,7 @@ body {
   color: var(--text-secondary); font-size: 13px; font-weight: 500; cursor: pointer;
 }
 .drawer-item:hover { background: #fdf2f6; color: var(--primary-accent); }
+.apk-download-link { text-decoration: none; }
 .d-icon { font-size: 15px; width: 18px; text-align: center; }
 .drawer-footer { border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 12px; flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom, 10px); }
 .drawer-auth-btn {

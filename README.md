@@ -1,5 +1,11 @@
 # OKATRI
 
+## Android版APK
+
+[OKATRIのAndroid版APKをダウンロード](https://github.com/3125227-sketch/okayama-plus-trip/releases/download/apk-preview/OKATRI-preview.apk)
+
+GitHub Actionsがmainブランチの更新時にプレビューAPKを作成し、上記のリンクで公開します。Android端末でAPKを開き、表示されるインストール手順に従ってください。プレビュー版はGitHub Actionsのデバッグ用署名でビルドされるため、別のビルドをインストールする際は古い版のアンインストールが必要になる場合があります。
+
 GitHub Pages serves `index.html`, which opens the app in `src/index.html`.
 
 ## Route planning API

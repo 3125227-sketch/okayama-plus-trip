@@ -5,6 +5,20 @@ const SUPABASE_ANON_KEY = "sb_publishable_-R_mW2C1dAA-ODy1eg8L6g_lQ5h4DHQ";
 const CLOUDINARY_CLOUD_NAME = "w5wytwy6";
 const CLOUDINARY_UPLOAD_PRESET = "okatri";
 
+function appGeolocation() {
+  if (window.Capacitor?.isNativePlatform?.()) {
+    const nativeGeo = window.Capacitor.Plugins?.Geolocation;
+    if (nativeGeo) {
+      return {
+        getCurrentPosition(success, failure, options) {
+          nativeGeo.getCurrentPosition(options || {}).then(success).catch(failure);
+        }
+      };
+    }
+  }
+  return navigator.geolocation;
+}
+
 // ★ EmailJSの設定（無料登録で取得できるキー）
 const EMAILJS_PUBLIC_KEY = "A_66hCDRYd81RE6r4"; // 例: "uXyZ_abc123..."
 const EMAILJS_SERVICE_ID = "service_31yqeua";         // 例: "service_okatari"
@@ -1460,14 +1474,14 @@ async function fetchNearbyPickupPosts(lat, lng) {
 function requestPickupLocation(force = false) {
   if (pickupLocationLoading || (!force && Date.now() - pickupLocationRequestTime < 60000)) return;
   const status = document.getElementById("pickupLocationStatus");
-  if (!navigator.geolocation) {
+  if (!appGeolocation()) {
     if (status) status.textContent = "位置情報を利用できません。公式おすすめを表示中";
     return;
   }
   pickupLocationLoading = true;
   pickupLocationRequestTime = Date.now();
   if (status) status.textContent = "現在地を取得中...";
-  navigator.geolocation.getCurrentPosition(async position => {
+  appGeolocation().getCurrentPosition(async position => {
     pickupUserLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
     nearbyPickupPosts = [];
     if (status) status.textContent = "現在地から近い順に表示中";
@@ -1502,9 +1516,9 @@ window.openDetailFromMap = function(postId) {
 // ★ マップのピンから直接チェックインを実行する関数
 window.checkInFromMapMarker = function(rallyId, spotId, spotName, spotLat, spotLng, radiusM) {
   if (!currentUser) { alert("スタンプラリーのチェックインにはログインが必要です"); return; }
-  if (!navigator.geolocation) { alert("GPS機能が利用できません"); return; }
+  if (!appGeolocation()) { alert("GPS機能が利用できません"); return; }
 
-  navigator.geolocation.getCurrentPosition(async (pos) => {
+  appGeolocation().getCurrentPosition(async (pos) => {
     const userLat = pos.coords.latitude;
     const userLng = pos.coords.longitude;
     const dist = calculateDistance(userLat, userLng, spotLat, spotLng);
@@ -2758,12 +2772,12 @@ safeOnClick("closeStampDetailModalBtn", () => {
 
 function handleGpsCheckIn(rally) {
   if (!currentUser) { alert("スタンプラリーの参加にはログインが必要です"); return; }
-  if (!navigator.geolocation) { alert("GPS機能が利用できません"); return; }
+  if (!appGeolocation()) { alert("GPS機能が利用できません"); return; }
 
   const btn = document.querySelector(`.checkin-rally-btn[data-rally="${rally.id}"]`);
   if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 現在地判定中...`;
 
-  navigator.geolocation.getCurrentPosition(async (pos) => {
+  appGeolocation().getCurrentPosition(async (pos) => {
     const userLat = pos.coords.latitude;
     const userLng = pos.coords.longitude;
     let newlyStamped = [];
@@ -3525,13 +3539,13 @@ function fetchBackgroundLocation() {
     return;
   }
 
-  if (!navigator.geolocation) {
+  if (!appGeolocation()) {
     if (status) status.textContent = "GPS非対応の環境です";
     return;
   }
   if (status) status.textContent = "位置情報を取得中...";
 
-  navigator.geolocation.getCurrentPosition(async (pos) => {
+  appGeolocation().getCurrentPosition(async (pos) => {
     currentLatitude = pos.coords.latitude;
     currentLongitude = pos.coords.longitude;
     if (status) status.textContent = `位置情報取得済み (${currentLatitude.toFixed(4)}, ${currentLongitude.toFixed(4)})`;
@@ -4404,8 +4418,8 @@ function setupEventListeners() {
 
   safeOnClick("refreshNearbyPickupsBtn", () => requestPickupLocation(true));
   safeOnClick("showCurrentPosOnMapBtn", () => {
-    if (!navigator.geolocation) { alert("GPS機能が利用できません"); return; }
-    navigator.geolocation.getCurrentPosition((pos) => {
+    if (!appGeolocation()) { alert("GPS機能が利用できません"); return; }
+    appGeolocation().getCurrentPosition((pos) => {
       const lat = pos.coords.latitude;
       const lng = pos.coords.longitude;
       pickupUserLocation = { lat, lng };
@@ -5728,7 +5742,7 @@ function advanceStory() {
 
 // GPSチェックイン判定
 function handleStoryCheckIn(scene) {
-  if (!navigator.geolocation) {
+  if (!appGeolocation()) {
     alert("GPS機能が利用できません。");
     return;
   }
@@ -5737,7 +5751,7 @@ function handleStoryCheckIn(scene) {
   btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 現在地判定中...`;
   btn.disabled = true;
 
-  navigator.geolocation.getCurrentPosition((pos) => {
+  appGeolocation().getCurrentPosition((pos) => {
     btn.innerHTML = `<i class="fa-solid fa-location-crosshairs"></i> 現在地でチェックイン`;
     btn.disabled = false;
 

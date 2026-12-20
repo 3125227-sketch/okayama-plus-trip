@@ -1,0 +1,42 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-audit --no-fund
+      - run: npx cap add android
+      - run: node scripts/prepare-android.mjs
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk OKATRI-preview.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OKATRI-preview
+          path: OKATRI-preview.apk
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view apk-preview >/dev/null 2>&1; then
+            gh release upload apk-preview OKATRI-preview.apk --clobber
+          else
+            gh release create apk-preview OKATRI-preview.apk --title "OKATRI Android preview" --notes "Android用プレビューAPK。インストール時に提供元の許可が必要です。" --prerelease
+          fi
