@@ -1,5 +1,9 @@
 # OKATRI
 
+## 観光地データ
+
+`src/tourist-spots.json` は岡山県内の名前付き観光・史跡・自然・公園の地点を [OpenStreetMap](https://www.openstreetmap.org/copyright) から抽出したものです。© OpenStreetMap contributors。データは [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/) に従います。`node scripts/build-spot-catalog.mjs` で再生成できます。住所や市町村が元データにない地点では投稿時に利用者が入力します。
+
 ## Android版APK
 
 [OKATRIのAndroid版APKをダウンロード](https://github.com/3125227-sketch/okayama-plus-trip/releases/download/apk-preview/OKATRI-preview.apk)

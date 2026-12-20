@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=spot-catalog">
+  <link rel="stylesheet" href="style.css?v=spot-catalog-large">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -327,6 +327,7 @@
 
         <!-- 投稿検索結果 -->
         <div id="discoverPostsSection">
+          <div id="discoverSpotCatalogResults" class="catalog-search-results"></div>
           <div class="spot-grid" id="discoverPostsGrid"></div>
         </div>
 
@@ -719,7 +720,9 @@
           <label>スポット名 <span class="required-badge">必須</span></label>
           <input type="text" id="postTitle" required placeholder="例: 岡山後楽園">
           <div id="postSpotSuggestions" class="spot-suggestions" role="listbox"></div>
-          <small>候補から選ぶと、同じ観光地の投稿が地図上でまとまります。</small>
+          <small id="spotCatalogHint">観光地の候補から選べます。見つからない場合は「新しい観光地として登録」を選んでください。</small>
+          <small>候補データ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors（ODbL）</a></small>
+          <button type="button" id="registerNewSpotBtn" class="new-spot-button" hidden>＋ 新しい観光地として登録</button>
         </div>
         <div class="form-group">
           <label>エリア <span class="required-badge">必須</span></label>
@@ -776,7 +779,7 @@
         </div>
       
       <div class="form-group">
-        <label>住所</label>
+        <label for="postAddress">住所 <span id="newSpotAddressRequired" class="required-badge" hidden>新規登録時は必須</span></label>
         <input type="text" id="postAddress" placeholder="例: 岡山県岡山市北区後楽園1-5">
       </div>
 
@@ -1603,6 +1606,6 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="script.js?v=spot-catalog"></script>
+<script src="script.js?v=spot-catalog-large"></script>
 </body>
 </html>

@@ -308,6 +308,7 @@ let myWorldMapInstance = null;
 let myWorldMarkersLayer = null;
 let diarySelectedDate = null;
 let mapMarkers = [];
+let osmTouristSpots = [];
 const knownTouristSpots = [
   { name: "岡山後楽園", area: "岡山市北区", address: "岡山県岡山市北区後楽園1-5", lat: 34.6679, lng: 133.9355 },
   { name: "岡山城", area: "岡山市北区", address: "岡山県岡山市北区丸の内2-3-1", lat: 34.6649, lng: 133.9361 },
@@ -321,40 +322,87 @@ const knownTouristSpots = [
   { name: "牛窓オリーブ園", area: "瀬戸内市", address: "岡山県瀬戸内市牛窓町牛窓412-1", lat: 34.6087, lng: 134.1529 }
 ];
 let selectedTouristSpot = null;
+let registeringNewSpot = false;
+async function loadTouristSpotCatalog() {
+  try {
+    const response = await fetch('tourist-spots.json');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const spots = await response.json();
+    if (Array.isArray(spots)) osmTouristSpots = spots;
+  } catch (error) {
+    console.warn('観光地データを読み込めませんでした', error);
+  }
+}
 function normalizeSpotName(value) { return String(value || "").normalize("NFKC").toLowerCase().replace(/[\s　・･]/g, ""); }
 function touristSpotCandidates(query) {
-  const catalog = [...knownTouristSpots];
+  const catalog = [...knownTouristSpots, ...osmTouristSpots];
   [...postsData, ...pickupsData].forEach(item => {
     if (!item.title || !item.lat || !item.lng) return;
     if (!catalog.some(spot => normalizeSpotName(spot.name) === normalizeSpotName(item.title))) {
       catalog.push({ name: item.title, area: item.area || "", address: item.address || "", lat: Number(item.lat), lng: Number(item.lng) });
     }
   });
-  return catalog.filter(spot => normalizeSpotName(spot.name).includes(normalizeSpotName(query))).slice(0, 8);
+  const needle = normalizeSpotName(query);
+  return catalog.filter(spot => normalizeSpotName(spot.name).includes(needle))
+    .sort((a, b) => Number(normalizeSpotName(b.name).startsWith(needle)) - Number(normalizeSpotName(a.name).startsWith(needle)))
+    .slice(0, 12);
+}
+function isCatalogedPost(post) {
+  const lat = Number(post.lat), lng = Number(post.lng);
+  return [...knownTouristSpots, ...osmTouristSpots].some(spot =>
+    normalizeSpotName(spot.name) === normalizeSpotName(post.title) &&
+    Math.abs(spot.lat - lat) < 0.003 && Math.abs(spot.lng - lng) < 0.003
+  );
+}
+function canonicalSpotName(name, lat, lng) {
+  const normalized = normalizeSpotName(name);
+  const known = knownTouristSpots.find(spot =>
+    Math.abs(spot.lat - lat) < 0.004 && Math.abs(spot.lng - lng) < 0.004 &&
+    (normalizeSpotName(spot.name).includes(normalized) || normalized.includes(normalizeSpotName(spot.name)))
+  );
+  return normalizeSpotName(known?.name || name);
 }
 function setupTouristSpotSuggestions() {
   const input = document.getElementById("postTitle");
   const list = document.getElementById("postSpotSuggestions");
+  const newButton = document.getElementById("registerNewSpotBtn");
   if (!input || !list) return;
   input.addEventListener("input", () => {
     selectedTouristSpot = null;
+    registeringNewSpot = false;
+    document.getElementById("newSpotAddressRequired").hidden = true;
     list.replaceChildren();
-    if (normalizeSpotName(input.value).length < 2) return;
-    touristSpotCandidates(input.value).forEach(spot => {
+    const matches = normalizeSpotName(input.value).length >= 2 ? touristSpotCandidates(input.value) : [];
+    newButton.hidden = !input.value.trim() || matches.some(spot => normalizeSpotName(spot.name) === normalizeSpotName(input.value));
+    matches.forEach(spot => {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = `${spot.name}${spot.area ? ` · ${spot.area}` : ""}`;
+      button.textContent = `${spot.name}${spot.area ? ` · ${spot.area}` : ""}${spot.address ? "" : " · 住所は入力してください"}`;
       button.addEventListener("click", () => {
         selectedTouristSpot = spot;
+        registeringNewSpot = false;
         input.value = spot.name;
         const area = document.getElementById("postArea");
         const address = document.getElementById("postAddress");
-        if (area && spot.area && [...area.options].some(option => option.value === spot.area)) area.value = spot.area;
-        if (address && spot.address) address.value = spot.address;
+        if (area) area.value = spot.area && [...area.options].some(option => option.value === spot.area) ? spot.area : "";
+        if (address) address.value = spot.address || "";
+        if (address) address.required = !spot.address;
         list.replaceChildren();
+        newButton.hidden = true;
+        document.getElementById("spotCatalogHint").textContent = "候補を選択しました。エリアと住所を確認して投稿してください。";
       });
       list.append(button);
     });
+  });
+  newButton.addEventListener("click", () => {
+    selectedTouristSpot = null;
+    registeringNewSpot = true;
+    list.replaceChildren();
+    newButton.hidden = true;
+    document.getElementById("newSpotAddressRequired").hidden = false;
+    document.getElementById("postAddress").required = true;
+    document.getElementById("spotCatalogHint").textContent = "新しい観光地として投稿します。エリアと詳しい住所を入力してください。投稿後、ほかの人にも候補として表示されます。";
+    document.getElementById("postArea").focus();
   });
 }
 let userCurrentLocationMarker = null;
@@ -393,6 +441,7 @@ let isLoadingPosts = false;
 // 1. 初期化・データ取得
 // ====================================================
 async function initApp() {
+  await loadTouristSpotCatalog();
   updateUserUI();
   setupNavigation();
   setupTouristSpotSuggestions();
@@ -1398,17 +1447,18 @@ function updateMapMarkers(filterQuery = "") {
 
   const query = filterQuery.trim().toLowerCase();
 
-  const groupedPosts = new Map();
+  const groupedPosts = [];
   postsData.forEach(post => {
     if (currentUser && ((currentUser.blocked_users || []).includes(post.user_id) || (currentUser.muted_users || []).includes(post.user_id))) return;
     if (!isPostMatchTimeMode(post, currentActiveTimeMode)) return;
     const lat = Number(post.lat), lng = Number(post.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-    const key = `${normalizeSpotName(post.title)}:${lat.toFixed(2)}:${lng.toFixed(2)}`;
-    if (!groupedPosts.has(key)) groupedPosts.set(key, []);
-    groupedPosts.get(key).push(post);
+    const key = canonicalSpotName(post.title, lat, lng);
+    let entry = groupedPosts.find(item => item.key === key && Math.abs(item.lat - lat) < 0.005 && Math.abs(item.lng - lng) < 0.005);
+    if (!entry) { entry = { key, lat, lng, posts: [] }; groupedPosts.push(entry); }
+    entry.posts.push(post);
   });
-  groupedPosts.forEach(group => {
+  groupedPosts.forEach(({ posts: group }) => {
     const p = group[0];
     // ブロック・ミュートしたユーザーの投稿は非表示
     if (currentUser) {
@@ -1418,7 +1468,7 @@ function updateMapMarkers(filterQuery = "") {
 
     if (!isPostMatchTimeMode(p, currentActiveTimeMode)) return;
 
-    if (p.lat && p.lng && isPreciseAddress(p.address)) {
+    if (p.lat && p.lng && (isPreciseAddress(p.address) || isCatalogedPost(p))) {
       if (query) {
         const matchTag = (p.tags || "").toLowerCase().includes(query);
         const matchTitle = (p.title || "").toLowerCase().includes(query);
@@ -4836,8 +4886,18 @@ function setupEventListeners() {
         const slotIn = document.getElementById("postTimeSlot");
 
         const matchingSpot = selectedTouristSpot && normalizeSpotName(selectedTouristSpot.name) === normalizeSpotName(tIn?.value) ? selectedTouristSpot : null;
-        const inputAddress = matchingSpot?.address || (adIn ? adIn.value.trim() : "");
+        if (!matchingSpot && !registeringNewSpot) {
+          alert("観光地の候補を選ぶか、『新しい観光地として登録』を選んでください。");
+          if (btn) { btn.textContent = "投稿を公開"; btn.disabled = false; }
+          return;
+        }
+        const inputAddress = adIn?.value.trim() || matchingSpot?.address || "";
         const selectedArea = aIn ? aIn.value : "";
+        if (registeringNewSpot && (!selectedArea || !isPreciseAddress(inputAddress))) {
+          alert("新しい観光地のエリアと詳しい住所を入力してください。");
+          if (btn) { btn.textContent = "投稿を公開"; btn.disabled = false; }
+          return;
+        }
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
         let postLat = matchingSpot?.lat || null;
         let postLng = matchingSpot?.lng || null;
@@ -4849,6 +4909,11 @@ function setupEventListeners() {
             postLat = geoResult.lat;
             postLng = geoResult.lng;
           }
+        }
+        if (registeringNewSpot && !postLat) {
+          alert("住所から場所を確認できませんでした。住所を詳しく入力して、もう一度お試しください。");
+          if (btn) { btn.textContent = "投稿を公開"; btn.disabled = false; }
+          return;
         }
 
         // ② 詳細住所でヒットしなかった場合、選択されたエリア名（例: 倉敷市、津山市など）の中心座標を取得
@@ -4924,12 +4989,17 @@ function setupEventListeners() {
         }
 
         postsData.unshift(newPost);
+        selectedTouristSpot = null;
+        registeringNewSpot = false;
         applySortAndRender();
         renderRouteSpotCheckboxes();
         renderMyProfileSpots();
         updateMapMarkers();
 
         postF.reset();
+        document.getElementById("postAddress").required = false;
+        document.getElementById("newSpotAddressRequired").hidden = true;
+        document.getElementById("spotCatalogHint").textContent = "観光地の候補から選べます。見つからない場合は「新しい観光地として登録」を選んでください。";
         document.getElementById("imagePreviewBox").innerHTML = "";
         currentUploadedBase64 = "";
         currentUploadedImagesBase64 = [];
@@ -5177,6 +5247,29 @@ function setupEventListeners() {
   function renderDiscoverResults() {
     const query = (document.getElementById("discoverSearchInput").value || "").toLowerCase().trim();
     if (currentDiscoverTab === "posts") {
+      const catalogResults = document.getElementById("discoverSpotCatalogResults");
+      if (catalogResults) {
+        catalogResults.replaceChildren();
+        if (normalizeSpotName(query).length >= 2) {
+          touristSpotCandidates(query).slice(0, 8).forEach(spot => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = spot.name;
+            const detail = document.createElement("small");
+            detail.textContent = `${spot.area || "岡山県"} · 地図で見る`;
+            button.append(detail);
+            button.addEventListener("click", () => {
+              document.querySelector('[data-tab="tabArea"]')?.click();
+              if (!mapInstance) return;
+              mapInstance.setView([spot.lat, spot.lng], 15);
+              const label = document.createElement("div");
+              label.textContent = spot.name;
+              L.popup().setLatLng([spot.lat, spot.lng]).setContent(label).openOn(mapInstance);
+            });
+            catalogResults.append(button);
+          });
+        }
+      }
       let filtered = postsData;
       if (query) {
         filtered = filtered.filter(p => 

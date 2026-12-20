@@ -1533,6 +1533,11 @@ body:has(#tabDm.active) .mobile-bottom-nav {
 .spot-suggestions { display: grid; gap: 4px; margin-top: 5px; }
 .spot-suggestions button { text-align: left; padding: 8px 10px; border: 1px solid #dce8e5; border-radius: 8px; background: #fff; color: #075e59; cursor: pointer; }
 .spot-suggestions button:hover { background: #e7f5f1; }
+.new-spot-button { margin-top: 8px; padding: 8px 10px; border: 1px solid #9dc9c5; border-radius: 8px; background: #effaf8; color: #075e59; font-size: 12px; font-weight: 700; cursor: pointer; }
+#postSpotSuggestions { max-height: 235px; overflow-y: auto; }
+.catalog-search-results { display: grid; gap: 7px; margin-bottom: 14px; }
+.catalog-search-results button { text-align: left; padding: 11px 13px; border: 1px solid #dce8e5; border-radius: 10px; background: #fff; color: #075e59; cursor: pointer; }
+.catalog-search-results button small { display: block; margin-top: 3px; color: #64748b; }
 .settings-category { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 9px 14px; border: 1px solid #dce8e5; border-radius: 999px; background: #fff; color: #536b67; font-size: 12px; font-weight: 700; cursor: pointer; }
 .settings-category.active { background: #e7f5f1; border-color: #8dcac1; color: #075e59; }
 .settings-extra-panel { max-width: 820px; margin: 0 auto; }
