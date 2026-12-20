@@ -55,7 +55,7 @@ Deno.serve(async (request) => {
 候補スポット: ${JSON.stringify(spots)}
 移動が自然な順番で2〜3件選び、09:00〜17:30の時刻を付けてください。
 JSON配列だけを返してください。各要素は time, name, desc の文字列を持ち、最初は出発地、最後は目的地にしてください。`;
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({

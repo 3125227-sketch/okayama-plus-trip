@@ -2,7 +2,11 @@
 
 ## 観光地データ
 
-`src/tourist-spots.json` は岡山県内の名前付き観光・史跡・自然・公園の地点を [OpenStreetMap](https://www.openstreetmap.org/copyright) から抽出したものです。© OpenStreetMap contributors。データは [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/) に従います。`node scripts/build-spot-catalog.mjs` で再生成できます。住所や市町村が元データにない地点では投稿時に利用者が入力します。
+`src/tourist-spots.json` は岡山県内の名前付き観光・史跡・自然・公園の地点を [OpenStreetMap](https://www.openstreetmap.org/copyright) から抽出したものです。© OpenStreetMap contributors。データは [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/) に従います。`node scripts/build-spot-catalog.mjs` で再生成できます。所在地が元データにない地点では、候補を選んだときに位置から補います。
+
+## 表示言語
+
+設定の「表示」から日本語・英語・簡体字中国語を選べます。画面に表示された文章を翻訳し、投稿・コメントなど後から表示される文章も対象にします。元データは変更せず、翻訳結果は端末に保存します。対応ブラウザーでは端末内の翻訳を使い、それ以外ではSupabaseの`translate` Edge Functionを使います。Geminiの利用量を抑えるため、翻訳は選択された言語の表示中の文章だけに行い、重複する文章はキャッシュします。
 
 ## Android版APK
 

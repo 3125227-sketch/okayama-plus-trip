@@ -1542,6 +1542,8 @@ body:has(#tabDm.active) .mobile-bottom-nav {
 .settings-category.active { background: #e7f5f1; border-color: #8dcac1; color: #075e59; }
 .settings-extra-panel { max-width: 820px; margin: 0 auto; }
 .settings-extra-panel p { margin: 0 0 14px; color: var(--text-secondary); font-size: 13px; }
+#settingsLanguage { width: 100%; min-height: 43px; margin: 7px 0; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: var(--text-primary); font-size: 14px; }
+#translationStatus { min-height: 18px; font-size: 12px; color: #075e59; }
 .settings-extra-panel .switch-row span small { display: block; margin-top: 3px; font-weight: 400; }
 .settings-apk-button { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 12px; text-decoration: none; }
 .settings-extra-panel > small { display: block; }

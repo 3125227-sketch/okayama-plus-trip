@@ -1,3 +1,7 @@
 [functions.route-plan]
 verify_jwt = false
 entrypoint = './functions/route-plan/index.js'
+
+[functions.translate]
+verify_jwt = true
+entrypoint = './functions/translate/index.js'
