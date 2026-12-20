@@ -1,6 +1,17 @@
-# Untitled
+# OKATRI
 
-A Pen created on CodePen.
+GitHub Pages serves `index.html`, which opens the app in `src/index.html`.
 
-Original URL: [https://codepen.io/editor/2429_-/pen/01a0f0fb-adb1-73b0-a3e5-1724f3edc843](https://codepen.io/editor/2429_-/pen/01a0f0fb-adb1-73b0-a3e5-1724f3edc843).
+## Route planning API
+
+The browser no longer contains a Gemini API key. It calls the Supabase Edge Function in `supabase/functions/route-plan/index.js`. If the function is unavailable, route creation uses a simpler local plan, labelled **簡易プラン**.
+
+To enable AI plans:
+
+1. Rotate the Gemini key that was previously committed to this repository. Removing it from the current file does not erase it from Git history.
+2. In the Supabase Dashboard for this app, add the **new** key as an Edge Function secret named `GEMINI_API_KEY`. Never commit the value or put it in browser code. [Supabase secret setup](https://supabase.com/docs/guides/functions/secrets).
+3. Sign in with the Supabase CLI and deploy `route-plan` to the existing project: `supabase functions deploy route-plan --project-ref <project-ref>`. The function's `verify_jwt = false` setting is in `supabase/config.toml`. [Deployment guide](https://supabase.com/docs/guides/functions/deploy).
+4. Set a Gemini API quota appropriate for the project. The public endpoint has an origin check and a basic in-memory request limit, but these do not replace account-level quotas or authentication.
+
+The Supabase publishable key and EmailJS public key remain in browser code because those services designate them for client use. Supabase data access must be protected with Row Level Security.
 

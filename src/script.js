@@ -1,7 +1,6 @@
 // ====== 設定：Supabase ＆ Gemini APIキー ======
 const SUPABASE_URL = "https://dkbcnzrniknrvnflnytc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_-R_mW2C1dAA-ODy1eg8L6g_lQ5h4DHQ";
-const GEMINI_API_KEY = "AIzaSyBUpcoiqVlF5u_PhZR64ZblNk4HU326GFs";
 // ★ Cloudinary設定（メモした2つの値を入力してください）
 const CLOUDINARY_CLOUD_NAME = "w5wytwy6";
 const CLOUDINARY_UPLOAD_PRESET = "okatri";
@@ -3314,8 +3313,52 @@ async function toggleBookmark(postId) {
 }
 
 // ====================================================
-// 11. AI 道なりプラン作成
+// 11. 道なりプラン作成
 // ====================================================
+async function buildLocalRoutePlan(start, goal, theme) {
+  const matching = aiMasterSpotsData.filter(spot => spot.genre === theme);
+  const source = matching.length ? matching : aiMasterSpotsData;
+  const suggestions = [...source.map(spot => ({
+    name: spot.name,
+    desc: spot.desc || spot.area || "立ち寄りスポット",
+    lat: Number(spot.lat),
+    lng: Number(spot.lng)
+  })), ...postsData.map(post => ({
+    name: post.title,
+    desc: post.description || post.area || "立ち寄りスポット",
+    lat: Number(post.lat),
+    lng: Number(post.lng)
+  }))].filter(spot => spot.name && spot.name !== start && spot.name !== goal);
+  const unique = [...new Map(suggestions.map(spot => [spot.name, spot])).values()];
+  const [startPoint, goalPoint] = await Promise.all([geocodeAddress(start), geocodeAddress(goal)]);
+  const validPoint = spot => Number.isFinite(spot.lat) && Number.isFinite(spot.lng) && spot.lat > 34 && spot.lat < 36 && spot.lng > 133 && spot.lng < 135;
+  if (startPoint && goalPoint) {
+    unique.sort((a, b) => {
+      const score = spot => validPoint(spot)
+        ? calculateDistance(startPoint.lat, startPoint.lng, spot.lat, spot.lng) + calculateDistance(spot.lat, spot.lng, goalPoint.lat, goalPoint.lng)
+        : Infinity;
+      return score(a) - score(b);
+    });
+  }
+  const stops = unique.slice(0, 3);
+  if (startPoint && stops.every(validPoint)) {
+    const ordered = [];
+    let last = startPoint;
+    while (stops.length) {
+      stops.sort((a, b) => calculateDistance(last.lat, last.lng, a.lat, a.lng) - calculateDistance(last.lat, last.lng, b.lat, b.lng));
+      last = stops.shift();
+      ordered.push(last);
+    }
+    stops.push(...ordered);
+  }
+  const times = ["11:00", "13:00", "15:00"];
+  return [
+    { time: "09:00", name: `${start} 出発`, desc: "旅のスタート" },
+    ...stops.map((spot, index) => ({ time: times[index], name: spot.name, desc: spot.desc })),
+    { time: "17:30", name: goal, desc: "目的地に到着" }
+  ];
+}
+
 function setupAiRouteFeature() {
   const btn = document.getElementById("generateAiRouteBtn");
   if (!btn) return;
@@ -3331,78 +3374,40 @@ function setupAiRouteFeature() {
     const placeholder = document.getElementById("routePlaceholder");
     const resultArea = document.getElementById("routeResultArea");
 
-    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Gemini AIがプランを作成中...`;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> プランを作成中...`;
     btn.disabled = true;
-
-    let targetMasterSpots = aiMasterSpotsData.filter(s => s.genre === theme);
-    if (targetMasterSpots.length === 0) targetMasterSpots = aiMasterSpotsData;
-    const masterContext = targetMasterSpots.map(s => `・${s.name} (${s.area}): ${s.desc}`).join("\n");
 
     let plan = null;
     let isGeminiSuccess = false;
-
-    const promptText = `あなたは岡山県観光のプロのガイドAIです。
-出発地【${start}】から最終目的地【${goal}】まで、岡山県内の位置関係を考慮し、無駄な往復のないスムーズな道なり・順路で巡る1日観光モデルコース（タイムスケジュール付き）を考案してください。
-
-【希望テーマ】: ${theme}
-【岡山おすすめスポットデータ】:
-${masterContext || '岡山後楽園、倉敷美観地区、問屋町カフェ通り、鷲羽山展望台、吉備津神社など'}
-
-【重要ルール】
-1. スタート【${start}】からゴール【${goal}】へ向かう自然な道順（道なり）で立ち寄りスポットを2〜3箇所選んでください。
-2. タイムスケジュールは09:00〜17:30で記述してください。
-3. 必ず以下のJSON配列フォーマットのみを出力してください:
-[
-  { "time": "09:00", "name": "スポット名", "desc": "具体的なおすすめポイントや見どころ" },
-  { "time": "11:30", "name": "スポット名", "desc": "具体的なおすすめポイントや見どころ" },
-  { "time": "14:00", "name": "スポット名", "desc": "具体的なおすすめポイントや見どころ" },
-  { "time": "17:30", "name": "${goal}", "desc": "ゴールの見どころや締めくくり" }
-]`;
-
-    if (GEMINI_API_KEY && GEMINI_API_KEY.trim() !== "") {
-      const apiKey = GEMINI_API_KEY.trim();
-      const candidateModels = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"];
-
-      for (const model of candidateModels) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const response = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: promptText }] }],
-              generationConfig: { responseMimeType: "application/json" }
-            })
-          });
-
-          const resJson = await response.json();
-
-          if (!resJson.error && resJson.candidates && resJson.candidates[0].content && resJson.candidates[0].content.parts[0].text) {
-            let text = resJson.candidates[0].content.parts[0].text.trim();
-            text = text.replace(/```json/gi, '').replace(/```/g, '').trim();
-            const startIdx = text.indexOf('[');
-            const endIdx = text.lastIndexOf(']');
-            if (startIdx !== -1 && endIdx !== -1) text = text.substring(startIdx, endIdx + 1);
-            plan = JSON.parse(text);
-            if (Array.isArray(plan) && plan.length > 0) {
-              isGeminiSuccess = true;
-              break;
-            }
-          }
-        } catch (err) {
-          console.warn(`モデル ${model} 接続失敗:`, err);
+    try {
+      if (db) {
+        const spots = aiMasterSpotsData.filter(spot => spot.genre === theme);
+        const { data, error } = await db.functions.invoke("route-plan", {
+          body: { start, goal, theme, spots: (spots.length ? spots : aiMasterSpotsData).slice(0, 30).map(spot => ({ name: spot.name, area: spot.area, desc: spot.desc })) }
+        });
+        if (!error && Array.isArray(data?.plan) && data.plan.length > 0) {
+          plan = data.plan;
+          isGeminiSuccess = true;
         }
       }
-    }
+    } catch (error) { console.warn("AIプランを利用できませんでした:", error); }
+    if (!plan) plan = await buildLocalRoutePlan(start, goal, theme);
 
-    if (isGeminiSuccess && plan && Array.isArray(plan)) {
+    if (plan && Array.isArray(plan)) {
       const timeline = document.getElementById("routeTimeline");
       let mapUrl = `https://www.google.com/maps/dir/${encodeURIComponent(start)}/`;
 
       if (timeline) {
         timeline.innerHTML = "";
         plan.forEach(item => {
-          timeline.innerHTML += `<li><b>${item.time} ${item.name}</b><br><span style="color:var(--text-secondary); font-size:12px;">${item.desc}</span></li>`;
+          const row = document.createElement("li");
+          const heading = document.createElement("b");
+          heading.textContent = `${item.time} ${item.name}`;
+          const description = document.createElement("span");
+          description.style.cssText = "color:var(--text-secondary); font-size:12px;";
+          description.textContent = item.desc || "";
+          row.append(heading, document.createElement("br"), description);
+          timeline.appendChild(row);
           if (item.name !== `${start} 出発`) mapUrl += `${encodeURIComponent(item.name.replace(/^🎯 /, ''))}/`;
         });
 
@@ -3419,7 +3424,7 @@ ${masterContext || '岡山後楽園、倉敷美観地区、問屋町カフェ通
 
       const resTitle = document.getElementById("routeResultTitle");
       if (resTitle) resTitle.textContent = `${start} ➔ ${goal} (${theme})`;
-      if (aiBadge) aiBadge.textContent = "Gemini AI 考案";
+      if (aiBadge) aiBadge.textContent = isGeminiSuccess ? "Gemini AI 考案" : "簡易プラン";
 
       if (placeholder) placeholder.style.display = "none";
       if (resultArea) resultArea.style.display = "block";

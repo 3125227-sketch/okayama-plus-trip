@@ -1,0 +1,3 @@
+[functions.route-plan]
+verify_jwt = false
+entrypoint = './functions/route-plan/index.js'
