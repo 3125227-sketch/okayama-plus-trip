@@ -323,6 +323,7 @@ const knownTouristSpots = [
 ];
 let selectedTouristSpot = null;
 let registeringNewSpot = false;
+let lastCatalogReverseAt = 0;
 async function loadTouristSpotCatalog() {
   try {
     const response = await fetch('tourist-spots.json');
@@ -362,6 +363,31 @@ function canonicalSpotName(name, lat, lng) {
   );
   return normalizeSpotName(known?.name || name);
 }
+async function resolveCatalogSpotLocation(spot) {
+  if (spot.address && spot.area) return spot;
+  const cacheKey = `okatri_spot_location_${spot.osm || `${spot.lat}_${spot.lng}`}`;
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+    if (cached) return { ...spot, ...cached };
+    const delay = Math.max(0, 1100 - (Date.now() - lastCatalogReverseAt));
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    lastCatalogReverseAt = Date.now();
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=ja&lat=${encodeURIComponent(spot.lat)}&lon=${encodeURIComponent(spot.lng)}`;
+    const response = await fetch(url);
+    if (!response.ok) return spot;
+    const data = await response.json();
+    const parts = data.address || {};
+    const areaOptions = [...document.getElementById("postArea").options].map(option => option.value).filter(Boolean);
+    const area = areaOptions.find(option => [parts.city, parts.town, parts.village, parts.county, parts.city_district].some(value => value && (option === value || option.includes(value) || value.includes(option)))) || spot.area || "";
+    const address = spot.address || (data.display_name?.includes("岡山") ? data.display_name : "");
+    const result = { area, address };
+    localStorage.setItem(cacheKey, JSON.stringify(result));
+    return { ...spot, ...result };
+  } catch (error) {
+    console.warn("所在地を取得できませんでした", error);
+    return spot;
+  }
+}
 function setupTouristSpotSuggestions() {
   const input = document.getElementById("postTitle");
   const list = document.getElementById("postSpotSuggestions");
@@ -377,19 +403,23 @@ function setupTouristSpotSuggestions() {
     matches.forEach(spot => {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = `${spot.name}${spot.area ? ` · ${spot.area}` : ""}${spot.address ? "" : " · 住所は入力してください"}`;
-      button.addEventListener("click", () => {
+      button.textContent = `${spot.name}${spot.area ? ` · ${spot.area}` : ""}`;
+      button.addEventListener("click", async () => {
         selectedTouristSpot = spot;
         registeringNewSpot = false;
         input.value = spot.name;
-        const area = document.getElementById("postArea");
-        const address = document.getElementById("postAddress");
-        if (area) area.value = spot.area && [...area.options].some(option => option.value === spot.area) ? spot.area : "";
-        if (address) address.value = spot.address || "";
-        if (address) address.required = !spot.address;
         list.replaceChildren();
         newButton.hidden = true;
-        document.getElementById("spotCatalogHint").textContent = "候補を選択しました。エリアと住所を確認して投稿してください。";
+        const hint = document.getElementById("spotCatalogHint");
+        hint.textContent = "所在地を確認しています…";
+        const resolved = await resolveCatalogSpotLocation(spot);
+        if (selectedTouristSpot !== spot) return;
+        selectedTouristSpot = resolved;
+        const area = document.getElementById("postArea");
+        const address = document.getElementById("postAddress");
+        if (area) area.value = resolved.area && [...area.options].some(option => option.value === resolved.area) ? resolved.area : "";
+        if (address) { address.value = resolved.address || ""; address.required = false; }
+        hint.textContent = resolved.area ? "観光地の所在地を設定しました。" : "観光地の位置を設定しました。エリアを選んで投稿してください。";
       });
       list.append(button);
     });
@@ -1468,13 +1498,10 @@ function updateMapMarkers(filterQuery = "") {
 
     if (!isPostMatchTimeMode(p, currentActiveTimeMode)) return;
 
-    if (p.lat && p.lng && (isPreciseAddress(p.address) || isCatalogedPost(p))) {
+    if (p.lat && p.lng && group.some(post => isPreciseAddress(post.address) || isCatalogedPost(post))) {
       if (query) {
-        const matchTag = (p.tags || "").toLowerCase().includes(query);
-        const matchTitle = (p.title || "").toLowerCase().includes(query);
-        const matchArea = (p.area || "").toLowerCase().includes(query);
-        const matchDesc = (p.description || "").toLowerCase().includes(query);
-        if (!matchTag && !matchTitle && !matchArea && !matchDesc) return;
+        const matches = group.some(post => [post.tags, post.title, post.area, post.description].some(value => String(value || "").toLowerCase().includes(query)));
+        if (!matches) return;
       }
 
       const lat = parseFloat(p.lat);
@@ -1538,6 +1565,9 @@ function updateMapMarkers(filterQuery = "") {
           </div>
         `;
         marker.bindPopup(popupHtml);
+        marker._okatriSpotKey = canonicalSpotName(p.title, lat, lng);
+        marker._okatriLat = lat;
+        marker._okatriLng = lng;
         mapMarkers.push(marker);
       }
     }
@@ -1551,9 +1581,20 @@ function updateMapMarkers(filterQuery = "") {
         const matchDesc = (pk.desc || "").toLowerCase().includes(query);
         if (!matchTitle && !matchArea && !matchDesc) return;
       }
-      const marker = L.marker([parseFloat(pk.lat), parseFloat(pk.lng)]).addTo(mapInstance);
+      const lat = Number(pk.lat), lng = Number(pk.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      const key = canonicalSpotName(pk.title, lat, lng);
+      const existing = mapMarkers.find(marker => marker._okatriSpotKey === key && Math.abs(marker._okatriLat - lat) < 0.005 && Math.abs(marker._okatriLng - lng) < 0.005);
+      if (existing) {
+        (existing._okatriPickupIds ||= []).push(String(pk.id));
+        return;
+      }
+      const marker = L.marker([lat, lng]).addTo(mapInstance);
       marker.bindPopup(`<b>🌟 ${pk.title}</b><br><span style="color:var(--brand-rose); font-size:11px;">@${pk.area}</span><br><span style="font-size:11px; color:#475569;">${pk.desc || ''}</span>`);
-      marker._okatriPickupId = String(pk.id);
+      marker._okatriPickupIds = [String(pk.id)];
+      marker._okatriSpotKey = key;
+      marker._okatriLat = lat;
+      marker._okatriLng = lng;
       mapMarkers.push(marker);
     }
   });
@@ -1656,7 +1697,7 @@ function focusPickupOnMap(item) {
   setTimeout(() => {
     mapInstance.invalidateSize();
     mapInstance.setView([Number(item.lat), Number(item.lng)], 15);
-    const marker = mapMarkers.find(m => m._okatriPickupId === String(item.id));
+    const marker = mapMarkers.find(m => m._okatriPickupIds?.includes(String(item.id)));
     if (marker) marker.openPopup();
     else L.popup().setLatLng([Number(item.lat), Number(item.lng)]).setContent(`<b>${item.title}</b><br>${item.desc || "ピックアップ"}`).openOn(mapInstance);
   }, 250);
