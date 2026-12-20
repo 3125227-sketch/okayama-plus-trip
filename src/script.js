@@ -308,6 +308,55 @@ let myWorldMapInstance = null;
 let myWorldMarkersLayer = null;
 let diarySelectedDate = null;
 let mapMarkers = [];
+const knownTouristSpots = [
+  { name: "岡山後楽園", area: "岡山市北区", address: "岡山県岡山市北区後楽園1-5", lat: 34.6679, lng: 133.9355 },
+  { name: "岡山城", area: "岡山市北区", address: "岡山県岡山市北区丸の内2-3-1", lat: 34.6649, lng: 133.9361 },
+  { name: "倉敷美観地区", area: "倉敷市", address: "岡山県倉敷市中央1丁目", lat: 34.5967, lng: 133.7719 },
+  { name: "大原美術館", area: "倉敷市", address: "岡山県倉敷市中央1-1-15", lat: 34.5963, lng: 133.7712 },
+  { name: "吉備津神社", area: "岡山市北区", address: "岡山県岡山市北区吉備津931", lat: 34.6702, lng: 133.8507 },
+  { name: "備中松山城", area: "高梁市", address: "岡山県高梁市内山下1", lat: 34.8099, lng: 133.6229 },
+  { name: "鷲羽山展望台", area: "倉敷市", address: "岡山県倉敷市下津井田之浦", lat: 34.4385, lng: 133.8118 },
+  { name: "蒜山高原", area: "真庭市", address: "岡山県真庭市蒜山", lat: 35.2843, lng: 133.6445 },
+  { name: "湯原温泉", area: "真庭市", address: "岡山県真庭市湯原温泉", lat: 35.2028, lng: 133.7319 },
+  { name: "牛窓オリーブ園", area: "瀬戸内市", address: "岡山県瀬戸内市牛窓町牛窓412-1", lat: 34.6087, lng: 134.1529 }
+];
+let selectedTouristSpot = null;
+function normalizeSpotName(value) { return String(value || "").normalize("NFKC").toLowerCase().replace(/[\s　・･]/g, ""); }
+function touristSpotCandidates(query) {
+  const catalog = [...knownTouristSpots];
+  [...postsData, ...pickupsData].forEach(item => {
+    if (!item.title || !item.lat || !item.lng) return;
+    if (!catalog.some(spot => normalizeSpotName(spot.name) === normalizeSpotName(item.title))) {
+      catalog.push({ name: item.title, area: item.area || "", address: item.address || "", lat: Number(item.lat), lng: Number(item.lng) });
+    }
+  });
+  return catalog.filter(spot => normalizeSpotName(spot.name).includes(normalizeSpotName(query))).slice(0, 8);
+}
+function setupTouristSpotSuggestions() {
+  const input = document.getElementById("postTitle");
+  const list = document.getElementById("postSpotSuggestions");
+  if (!input || !list) return;
+  input.addEventListener("input", () => {
+    selectedTouristSpot = null;
+    list.replaceChildren();
+    if (normalizeSpotName(input.value).length < 2) return;
+    touristSpotCandidates(input.value).forEach(spot => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${spot.name}${spot.area ? ` · ${spot.area}` : ""}`;
+      button.addEventListener("click", () => {
+        selectedTouristSpot = spot;
+        input.value = spot.name;
+        const area = document.getElementById("postArea");
+        const address = document.getElementById("postAddress");
+        if (area && spot.area && [...area.options].some(option => option.value === spot.area)) area.value = spot.area;
+        if (address && spot.address) address.value = spot.address;
+        list.replaceChildren();
+      });
+      list.append(button);
+    });
+  });
+}
 let userCurrentLocationMarker = null;
 // ★ OKATRI物語用ステート
 let storiesData = [];
@@ -346,6 +395,7 @@ let isLoadingPosts = false;
 async function initApp() {
   updateUserUI();
   setupNavigation();
+  setupTouristSpotSuggestions();
   initLocalDisplaySettings();
   initOkayamaMap();
   setupEventListeners();
@@ -1348,7 +1398,18 @@ function updateMapMarkers(filterQuery = "") {
 
   const query = filterQuery.trim().toLowerCase();
 
-  postsData.forEach(p => {
+  const groupedPosts = new Map();
+  postsData.forEach(post => {
+    if (currentUser && ((currentUser.blocked_users || []).includes(post.user_id) || (currentUser.muted_users || []).includes(post.user_id))) return;
+    if (!isPostMatchTimeMode(post, currentActiveTimeMode)) return;
+    const lat = Number(post.lat), lng = Number(post.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    const key = `${normalizeSpotName(post.title)}:${lat.toFixed(2)}:${lng.toFixed(2)}`;
+    if (!groupedPosts.has(key)) groupedPosts.set(key, []);
+    groupedPosts.get(key).push(post);
+  });
+  groupedPosts.forEach(group => {
+    const p = group[0];
     // ブロック・ミュートしたユーザーの投稿は非表示
     if (currentUser) {
       if ((currentUser.blocked_users || []).includes(p.user_id)) return;
@@ -1420,9 +1481,10 @@ function updateMapMarkers(filterQuery = "") {
             <img src="${mainImg}" onerror="this.src='https://via.placeholder.com/140x80?text=OKATRI'" style="width:100%; height:80px; object-fit:cover; border-radius:4px; margin-bottom:6px;">
             ${targetRallySpot ? `<div style="font-size:10px; color:#d97706; font-weight:700; margin-bottom:2px;">📍 ${targetRally.title}</div>` : ''}
             <b style="font-size:13px;">${p.title}</b><br>
+            ${group.length > 1 ? `<span>${group.length}件の投稿</span><br>` : ''}
             <span style="color:var(--text-secondary); font-size:11px;">${p.address}</span><br>
             ${checkInBtnHtml}
-            <button onclick="openDetailFromMap('${p.id}')" style="margin-top:4px; background:#0f172a; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; width:100%;">詳細を見る</button>
+            ${group.slice(0, 8).map((post, index) => `<button onclick="openDetailFromMap('${post.id}')" style="margin-top:4px; background:#0f172a; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; width:100%;">投稿${index + 1}を見る</button>`).join('')}
           </div>
         `;
         marker.bindPopup(popupHtml);
@@ -4773,14 +4835,15 @@ function setupEventListeners() {
         const dIn = document.getElementById("postDescription");
         const slotIn = document.getElementById("postTimeSlot");
 
-        const inputAddress = adIn ? adIn.value.trim() : "";
+        const matchingSpot = selectedTouristSpot && normalizeSpotName(selectedTouristSpot.name) === normalizeSpotName(tIn?.value) ? selectedTouristSpot : null;
+        const inputAddress = matchingSpot?.address || (adIn ? adIn.value.trim() : "");
         const selectedArea = aIn ? aIn.value : "";
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        let postLat = null;
-        let postLng = null;
+        let postLat = matchingSpot?.lat || null;
+        let postLng = matchingSpot?.lng || null;
 
         // ① 入力された住所・施設名で緯度経度を検索
-        if (inputAddress) {
+        if (!postLat && inputAddress) {
           const geoResult = await geocodeAddress(inputAddress);
           if (geoResult) {
             postLat = geoResult.lat;
@@ -4836,7 +4899,7 @@ function setupEventListeners() {
           id: generateUniqueId("post"),
           user_id: currentUser ? currentUser.userId : "guest",
           nickname: currentUser ? currentUser.nickname : "匿名",
-          title: tIn ? tIn.value : "",
+          title: matchingSpot?.name || (tIn ? tIn.value : ""),
           area: aIn ? aIn.value : "",
           tags: autoTags,
           address: inputAddress,
