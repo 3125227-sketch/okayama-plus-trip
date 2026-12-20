@@ -278,6 +278,10 @@ let postsData = [];
 let allUsersData = [];
 let commentsData = [];
 let pickupsData = [];
+let nearbyPickupPosts = [];
+let pickupUserLocation = null;
+let pickupLocationRequestTime = 0;
+let pickupLocationLoading = false;
 let announcementsData = [];
 let aiMasterSpotsData = [];
 let masterBadgesData = [];
@@ -485,6 +489,7 @@ async function fetchPostsPaged(reset = false) {
       currentPostPage++;
       applySortAndRender();
       updateMapMarkers();
+      if (pickupUserLocation) renderPickups();
     }
   } else {
     hasMorePosts = false;
@@ -953,6 +958,7 @@ function setupNavigation() {
       closeMobileDrawer();
 
       if (tabId === "tabArea" && mapInstance) {
+        requestPickupLocation();
         setTimeout(() => {
           mapInstance.invalidateSize();
           updateMapMarkers();
@@ -1389,27 +1395,92 @@ function updateMapMarkers(filterQuery = "") {
 function renderPickups() {
   const list = document.getElementById("pickupList");
   if (!list) return;
-  list.innerHTML = "";
-  if (!pickupsData.length) { list.innerHTML = `<div class="empty-state">ピックアップ情報がありません</div>`; return; }
-  pickupsData.forEach(item => {
-    const card = document.createElement("div");
+  const candidates = [];
+  const seen = new Set();
+  const addCandidate = (item, type) => {
+    const lat = Number(item.lat);
+    const lng = Number(item.lng);
+    if (item.lat == null || item.lng == null || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    const key = `${String(item.title || "").trim().toLocaleLowerCase("ja-JP")}:${lat.toFixed(3)}:${lng.toFixed(3)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push({ item, type, distance: pickupUserLocation ? calculateDistance(pickupUserLocation.lat, pickupUserLocation.lng, lat, lng) : null });
+  };
+  pickupsData.forEach(item => addCandidate(item, "official"));
+  if (pickupUserLocation) {
+    [...nearbyPickupPosts, ...postsData].forEach(item => {
+      if (currentUser && ((currentUser.blocked_users || []).includes(item.user_id) || (currentUser.muted_users || []).includes(item.user_id))) return;
+      if (!isPreciseAddress(item.address)) return;
+      addCandidate(item, "post");
+    });
+    candidates.sort((a, b) => a.distance - b.distance || (a.type === b.type ? 0 : a.type === "official" ? -1 : 1));
+  }
+  list.replaceChildren();
+  if (!candidates.length) { list.innerHTML = `<div class="empty-state">${pickupLocationLoading ? "近くのスポットを探しています..." : "表示できるスポットがありません"}</div>`; return; }
+  candidates.slice(0, pickupUserLocation ? 6 : candidates.length).forEach(({ item, type, distance }) => {
+    const card = document.createElement("button");
+    card.type = "button";
     card.className = "pickup-card";
-    card.innerHTML = `
-      <img src="${item.image_url || 'https://via.placeholder.com/64?text=PICKUP'}" onerror="this.src='https://via.placeholder.com/64?text=PICKUP'" alt="${item.title}">
-      <div style="flex:1; min-width:0;">
-        <div style="font-size:11px; color:var(--brand-rose); font-weight:600;">@${item.area}</div>
-        <div style="font-size:13px; font-weight:600; margin:2px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div>
-        <div style="font-size:11px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.desc || ''}</div>
-      </div>
-    `;
-    card.tabIndex = 0;
-    card.setAttribute("role", "button");
-    card.setAttribute("aria-label", `${item.title}を地図で表示`);
-    card.title = "クリックして地図上で見る";
-    card.onclick = () => focusPickupOnMap(item);
-    card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusPickupOnMap(item); } };
+    const image = document.createElement("img");
+    image.src = (type === "post" ? (parseArray(item.images)[0] || item.image_url) : item.image_url) || "https://via.placeholder.com/64?text=PICKUP";
+    image.alt = "";
+    image.onerror = () => { image.onerror = null; image.src = "https://via.placeholder.com/64?text=PICKUP"; };
+    const info = document.createElement("span");
+    info.className = "pickup-card-info";
+    const meta = document.createElement("span");
+    meta.className = "pickup-card-meta";
+    meta.textContent = `${type === "official" ? "公式おすすめ" : "投稿スポット"}${item.area ? ` ・ ${item.area}` : ""}`;
+    const title = document.createElement("strong");
+    title.className = "pickup-card-title";
+    title.textContent = item.title || "名前のないスポット";
+    const detail = document.createElement("span");
+    detail.className = "pickup-card-detail";
+    const description = item.desc || item.description || "";
+    detail.textContent = distance == null ? description : `現在地から${distance < 1000 ? `${Math.round(distance)}m` : `${(distance / 1000).toFixed(distance < 10000 ? 1 : 0)}km`}${description ? ` ・ ${description}` : ""}`;
+    info.append(meta, title, detail);
+    card.append(image, info);
+    card.setAttribute("aria-label", `${item.title || "スポット"}。${detail.textContent}`);
+    card.addEventListener("click", () => type === "official" ? focusPickupOnMap(item) : openDetail(item));
     list.appendChild(card);
   });
+}
+
+async function fetchNearbyPickupPosts(lat, lng) {
+  nearbyPickupPosts = [];
+  try {
+    if (db) {
+      const { data, error } = await db.from("posts").select("*")
+        .gte("lat", lat - 0.5).lte("lat", lat + 0.5)
+        .gte("lng", lng - 0.6).lte("lng", lng + 0.6).limit(100);
+      if (!error && data && pickupUserLocation?.lat === lat && pickupUserLocation?.lng === lng) nearbyPickupPosts = data;
+    }
+  } catch (error) { console.warn("近くのスポット取得に失敗しました:", error); }
+  renderPickups();
+}
+
+function requestPickupLocation(force = false) {
+  if (pickupLocationLoading || (!force && Date.now() - pickupLocationRequestTime < 60000)) return;
+  const status = document.getElementById("pickupLocationStatus");
+  if (!navigator.geolocation) {
+    if (status) status.textContent = "位置情報を利用できません。公式おすすめを表示中";
+    return;
+  }
+  pickupLocationLoading = true;
+  pickupLocationRequestTime = Date.now();
+  if (status) status.textContent = "現在地を取得中...";
+  navigator.geolocation.getCurrentPosition(async position => {
+    pickupUserLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+    nearbyPickupPosts = [];
+    if (status) status.textContent = "現在地から近い順に表示中";
+    renderPickups();
+    await fetchNearbyPickupPosts(pickupUserLocation.lat, pickupUserLocation.lng);
+    pickupLocationLoading = false;
+    renderPickups();
+  }, () => {
+    pickupLocationLoading = false;
+    if (status) status.textContent = pickupUserLocation ? "前回取得した現在地から近い順に表示中" : "位置情報を使えません。公式おすすめを表示中";
+    renderPickups();
+  }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
 }
 
 function focusPickupOnMap(item) {
@@ -4326,11 +4397,16 @@ function setupEventListeners() {
     document.getElementById("routeResultArea").style.display = "block";
   });
 
+  safeOnClick("refreshNearbyPickupsBtn", () => requestPickupLocation(true));
   safeOnClick("showCurrentPosOnMapBtn", () => {
     if (!navigator.geolocation) { alert("GPS機能が利用できません"); return; }
     navigator.geolocation.getCurrentPosition((pos) => {
       const lat = pos.coords.latitude;
       const lng = pos.coords.longitude;
+      pickupUserLocation = { lat, lng };
+      nearbyPickupPosts = [];
+      renderPickups();
+      fetchNearbyPickupPosts(lat, lng);
       
       if (userCurrentLocationMarker && mapInstance) mapInstance.removeLayer(userCurrentLocationMarker);
       
