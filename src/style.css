@@ -1501,6 +1501,52 @@ body:has(#tabDm.active) .mobile-bottom-nav {
 }
 
 /* トグルスイッチ（設定用） */
+.account-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 auto 20px;
+  max-width: 820px;
+}
+#profileSettingsForm { max-width: 820px; margin: 0 auto; }
+#settingsFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.account-settings-card:first-child { grid-row: span 2; }
+.account-settings-card h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 16px; font-size: 15px; }
+.account-settings-card h3 i { color: var(--primary-accent); }
+.account-settings-card small { color: var(--text-secondary); font-size: 11px; }
+.account-settings-card .form-group:last-child { margin-bottom: 0; }
+#settingsUserId { background: #f1f5f9; }
+#settingsAvatarInput { max-width: 100%; }
+.account-settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+#settingsSaveStatus { flex: 1; min-width: min(100%, 190px); color: var(--text-secondary); font-size: 13px; }
+#settingsSaveStatus[data-state="error"] { color: #a32432; }
+#settingsSaveStatus[data-state="success"] { color: #146554; }
+#saveProfileBtn:disabled { opacity: .55; cursor: default; }
+#tabSettings .switch-row { min-height: 44px; margin: 0; cursor: pointer; }
+#tabSettings .switch-row:last-child { border-bottom: 0; }
+#tabSettings .switch-input { accent-color: var(--primary-accent); flex-shrink: 0; }
+@media (max-width: 700px) {
+  #settingsFields { grid-template-columns: minmax(0, 1fr); }
+  .account-settings-card:first-child { grid-row: auto; }
+}
 .switch-row {
   display: flex;
   justify-content: space-between;

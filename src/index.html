@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=travel-record-direct">
+  <link rel="stylesheet" href="style.css?v=account-settings">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -413,68 +413,71 @@
 
       <!-- 9. 設定専用ページ -->
       <section id="tabSettings" class="tab-pane">
-        <div class="clean-card-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;">
-            <h2 class="section-heading" style="margin:0; font-size:16px;">プロフィール設定</h2>
-            <button class="btn-secondary" id="backFromSettingsBtn" style="padding:6px 12px; font-size:12px;"><i class="fa-solid fa-arrow-left"></i> 戻る</button>
-          </div>
-          
-         <form id="profileSettingsForm">
+        <header class="account-settings-header">
+          <div><h2 class="section-heading">アカウント設定</h2><p class="section-desc">プロフィール、登録メール、通知を管理</p></div>
+          <button type="button" class="btn-secondary" id="backFromSettingsBtn"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> マイページ</button>
+        </header>
+        <form id="profileSettingsForm">
+          <fieldset id="settingsFields">
+          <section class="clean-card-box account-settings-card">
+            <h3><i class="fa-regular fa-user" aria-hidden="true"></i> プロフィール</h3>
             <div class="form-group" style="text-align:center;">
-              <label>アイコン画像</label>
+              <label for="settingsAvatarInput">アイコン画像</label>
               <div id="settingsAvatarPreview" class="avatar-preview-circle"><i class="fa-solid fa-user"></i></div>
               <input type="file" id="settingsAvatarInput" accept="image/*" style="margin-top:8px;">
               
               <!-- ★ 追加: アイコン位置・ズーム調整スライダー -->
               <div class="avatar-crop-controls" id="avatarAdjustControls" style="display:none;">
-                <label>上下の位置調整</label>
+                <label for="avatarPosY">上下の位置調整</label>
                 <input type="range" id="avatarPosY" min="0" max="100" value="50">
-                <label>拡大・ズーム</label>
+                <label for="avatarZoom">拡大・ズーム</label>
                 <input type="range" id="avatarZoom" min="1" max="2" step="0.1" value="1">
               </div>
             </div>
 
-            <!-- ★ 追加: ユーザーID変更欄 -->
             <div class="form-group">
-              <label>ユーザーID (半角英数字・アンダーバー)</label>
-              <input type="text" id="settingsUserId" required placeholder="例: okayama_user">
-            </div>
-
-            <div class="form-group">
-              <label>ニックネーム</label>
+              <label for="settingsNickname">ニックネーム</label>
               <input type="text" id="settingsNickname" required placeholder="表示名">
             </div>
            
             <div class="form-group">
-              <label>自己紹介</label>
+              <label for="settingsBio">自己紹介</label>
               <textarea id="settingsBio" rows="3" placeholder="自己紹介文を入力"></textarea>
             </div>
-            <!-- ★ 追加: メールアドレス連携（ID/パスワード再確認用） -->
+          </section>
+          <section class="clean-card-box account-settings-card">
+            <h3><i class="fa-regular fa-id-card" aria-hidden="true"></i> アカウント情報</h3>
             <div class="form-group">
-              <label>メールアドレス (パスワード忘れ用・任意)</label>
-              <input type="email" id="settingsEmail" placeholder="example@gmail.com">
-              <small style="color:var(--text-muted); font-size:11px;">※登録しておくと、パスワードを忘れた際に確認できます</small>
+              <label for="settingsUserId">ユーザーID</label>
+              <input type="text" id="settingsUserId" readonly>
+              <small>投稿やメッセージと紐づくIDです。</small>
             </div>
-
-            <!-- ★ 追加: 通知オンオフ設定 -->
-            <div class="form-group" style="margin-top:16px;">
-              <label style="font-weight:700;">通知設定</label>
-              <div class="switch-row">
+            <div class="form-group">
+              <label for="settingsEmail">登録メールアドレス <small>任意</small></label>
+              <input type="email" id="settingsEmail" autocomplete="email" placeholder="name@example.com">
+            </div>
+          </section>
+          <section class="clean-card-box account-settings-card">
+              <h3><i class="fa-regular fa-bell" aria-hidden="true"></i> 通知</h3>
+              <label class="switch-row" for="notifySettingLikes">
                 <span>いいねされた時の通知</span>
                 <input type="checkbox" id="notifySettingLikes" class="switch-input" checked>
-              </div>
-              <div class="switch-row">
+              </label>
+              <label class="switch-row" for="notifySettingComments">
                 <span>コメントされた時の通知</span>
                 <input type="checkbox" id="notifySettingComments" class="switch-input" checked>
-              </div>
-              <div class="switch-row">
+              </label>
+              <label class="switch-row" for="notifySettingFollows">
                 <span>フォローされた時の通知</span>
                 <input type="checkbox" id="notifySettingFollows" class="switch-input" checked>
-              </div>
-            </div>
-            <button type="submit" class="btn-primary" id="saveProfileBtn">変更を保存</button>
-          </form>
-        </div>
+              </label>
+          </section>
+          </fieldset>
+          <div class="account-settings-actions">
+            <p id="settingsSaveStatus" role="status"></p>
+            <button type="submit" class="btn-primary" id="saveProfileBtn" disabled>変更を保存</button>
+          </div>
+        </form>
       </section>
       <!-- ★ 新設：OKATRI物語専用タブ -->
       <section id="tabStories" class="tab-pane">
@@ -1558,6 +1561,6 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="script.js?v=travel-record-direct"></script>
+<script src="script.js?v=account-settings"></script>
 </body>
 </html>

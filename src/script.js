@@ -406,7 +406,7 @@ async function initApp() {
             username: me.user_id,
             nickname: me.nickname,
             bio: me.bio,
-            email: me.email || "",
+            email: currentUser.email || "",
             avatar: me.avatar || "",
             is_admin: me.is_admin || false,
             following: parseArray(me.following),
@@ -417,7 +417,7 @@ async function initApp() {
             stamps: parseArray(me.stamps),
             blocked_users: parseArray(me.blocked_users),
             muted_users: parseArray(me.muted_users),
-            notify_settings: me.notify_settings || { likes: true, comments: true, follows: true }
+            notify_settings: currentUser.notify_settings || { likes: true, comments: true, follows: true }
           };
           localStorage.setItem("okatari_user", JSON.stringify(currentUser));
         }
@@ -756,7 +756,7 @@ async function fetchNotifications() {
   mergedNotifs.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
   notificationsData = mergedNotifs;
 
-  const unreadCount = notificationsData.filter(n => !n.is_read).length;
+  const unreadCount = visibleAccountNotifications().filter(n => !n.is_read).length;
   updateNotificationBadges(unreadCount);
   renderNotificationsPage();
 }
@@ -808,6 +808,15 @@ async function markAllNotificationsAsRead() {
   }
 }
 
+function visibleAccountNotifications() {
+  let settings = currentUser?.notify_settings;
+  if (typeof settings === "string") {
+    try { settings = JSON.parse(settings); } catch { settings = null; }
+  }
+  const preference = { like: "likes", comment: "comments", follow: "follows" };
+  return notificationsData.filter(notification => settings?.[preference[notification.type]] !== false);
+}
+
 function renderNotificationsPage() {
   // ページ側とモーダル側の両方のコンテナを更新
   const containers = [
@@ -825,23 +834,13 @@ function renderNotificationsPage() {
       return;
     }
 
-    if (!notificationsData || notificationsData.length === 0) {
+    const visibleNotifications = visibleAccountNotifications();
+    if (visibleNotifications.length === 0) {
       container.innerHTML = `<div class="empty-state">新しい通知はありません</div>`;
       return;
     }
 
-    // 自分の現在の通知設定を取得
-    let mySettings = currentUser ? currentUser.notify_settings : null;
-    if (typeof mySettings === "string") {
-      try { mySettings = JSON.parse(mySettings); } catch(e) { mySettings = null; }
-    }
-    mySettings = mySettings || { likes: true, comments: true, follows: true };
-
-    notificationsData.forEach(n => {
-      // ★ 自分がOFFにしている通知は表示しない
-      if (n.type === 'like' && mySettings.likes === false) return;
-      if (n.type === 'comment' && mySettings.comments === false) return;
-      if (n.type === 'follow' && mySettings.follows === false) return;
+    visibleNotifications.forEach(n => {
 
       const item = document.createElement("div");
       item.className = `notify-item ${n.is_read ? '' : 'unread'}`;
@@ -876,7 +875,7 @@ function renderNotificationsPage() {
         if (!n.is_read) {
           n.is_read = true;
           item.classList.remove("unread");
-          const unreadCount = notificationsData.filter(x => !x.is_read).length;
+          const unreadCount = visibleAccountNotifications().filter(x => !x.is_read).length;
           updateNotificationBadges(unreadCount);
 
           if (db) {
@@ -1068,8 +1067,38 @@ function setupNavigation() {
   safeOnClick("pTabWorldBtn", () => { showProfilePanel("myPrivateWorld", "pTabWorldBtn"); renderPrivateWorld(); });
 }
 
+let savedAccountSettings = null;
+
+function readAccountSettings() {
+  return {
+    nickname: document.getElementById("settingsNickname").value.trim(),
+    bio: document.getElementById("settingsBio").value.trim(),
+    email: document.getElementById("settingsEmail").value.trim(),
+    avatar: currentAvatarBase64,
+    notify_settings: {
+      likes: document.getElementById("notifySettingLikes").checked,
+      comments: document.getElementById("notifySettingComments").checked,
+      follows: document.getElementById("notifySettingFollows").checked
+    }
+  };
+}
+
+function setSettingsStatus(message, state = "") {
+  const status = document.getElementById("settingsSaveStatus");
+  status.textContent = message;
+  status.dataset.state = state;
+}
+
+function refreshSettingsSaveState(updateMessage = true) {
+  const dirty = JSON.stringify(readAccountSettings()) !== savedAccountSettings;
+  document.getElementById("saveProfileBtn").disabled =
+    !currentUser || !dirty || document.getElementById("settingsFields").disabled;
+  if (updateMessage) setSettingsStatus(dirty ? "未保存の変更があります。" : "");
+}
+
 function openSettingsPage() {
   if (!currentUser) return;
+  if (document.getElementById("settingsFields").disabled) return;
   const userIdEl = document.getElementById("settingsUserId");
   const nick = document.getElementById("settingsNickname");
   const bio = document.getElementById("settingsBio");
@@ -1097,6 +1126,12 @@ function openSettingsPage() {
   const preview = document.getElementById("settingsAvatarPreview");
   if (preview) preview.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}">` : `<i class="fa-solid fa-user"></i>`;
   currentAvatarBase64 = currentUser.avatar || "";
+  document.getElementById("settingsAvatarInput").value = "";
+  document.getElementById("avatarAdjustControls").style.display = "none";
+  savedAccountSettings = JSON.stringify(readAccountSettings());
+  refreshSettingsSaveState();
+  document.getElementById("headerTabsBar").style.display = "none";
+  closeMobileDrawer();
   
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
   document.getElementById("tabSettings").classList.add("active");
@@ -4372,7 +4407,7 @@ function setupEventListeners() {
     const ctx = canvas.getContext("2d");
 
     const zoom = parseFloat(avatarZoom ? avatarZoom.value : 1) || 1;
-    const posYPercent = (parseFloat(avatarPosY ? avatarPosY.value : 50) || 50) / 100;
+    const posYPercent = Number(avatarPosY.value) / 100;
 
     let w = rawAvatarImg.width;
     let h = rawAvatarImg.height;
@@ -4391,6 +4426,7 @@ function setupEventListeners() {
 
     const prev = document.getElementById("settingsAvatarPreview");
     if (prev) prev.innerHTML = `<img src="${currentAvatarBase64}">`;
+    refreshSettingsSaveState();
   }
 
   if (avatarIn) {
@@ -4399,12 +4435,19 @@ function setupEventListeners() {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(evt) {
-        rawAvatarImg = new Image();
-        rawAvatarImg.src = evt.target.result;
-        rawAvatarImg.onload = function() {
+        const image = new Image();
+        image.onload = function() {
+          if (avatarIn.files[0] !== file) return;
+          rawAvatarImg = image;
+          avatarPosY.value = 50;
+          avatarZoom.value = 1;
           if (avatarControls) avatarControls.style.display = "flex";
           renderCroppedAvatar();
         };
+        image.onerror = () => {
+          if (avatarIn.files[0] === file) setSettingsStatus("画像を開けませんでした。別の画像を選んでください。", "error");
+        };
+        image.src = evt.target.result;
       };
       reader.readAsDataURL(file);
     });
@@ -4413,113 +4456,66 @@ function setupEventListeners() {
   if (avatarPosY) avatarPosY.addEventListener("input", renderCroppedAvatar);
   if (avatarZoom) avatarZoom.addEventListener("input", renderCroppedAvatar);
 
-  // プロフィール設定保存（メール＆通知設定対応）
   const profileForm = document.getElementById("profileSettingsForm");
-  if (profileForm) {
-    profileForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const uEl = document.getElementById("settingsUserId");
-      const nEl = document.getElementById("settingsNickname");
-      const bEl = document.getElementById("settingsBio");
-      const eEl = document.getElementById("settingsEmail");
-      const nLikes = document.getElementById("notifySettingLikes");
-      const nCmts = document.getElementById("notifySettingComments");
-      const nFollows = document.getElementById("notifySettingFollows");
+  profileForm.addEventListener("input", () => {
+    refreshSettingsSaveState();
+  });
+  profileForm.onsubmit = async event => {
+    event.preventDefault();
+    const account = currentUser;
+    const fields = document.getElementById("settingsFields");
+    if (!account || fields.disabled) return;
 
-      const newUserId = (uEl ? uEl.value.trim() : currentUser.userId);
-      const newNick = (nEl ? nEl.value.trim() : "") || "ユーザー";
-      const newBio = bEl ? bEl.value.trim() : "";
-      const newEmail = eEl ? eEl.value.trim() : "";
-      const newNotifySettings = {
-        likes: nLikes ? nLikes.checked : true,
-        comments: nCmts ? nCmts.checked : true,
-        follows: nFollows ? nFollows.checked : true
-      };
-      const oldUserId = currentUser.userId;
-      const saveBtn = document.getElementById("saveProfileBtn");
+    const values = readAccountSettings();
+    if (!values.nickname) {
+      setSettingsStatus("ニックネームを入力してください。", "error");
+      document.getElementById("settingsNickname").focus();
+      return;
+    }
 
-      if (saveBtn) { saveBtn.textContent = "保存中..."; saveBtn.disabled = true; }
+    const button = document.getElementById("saveProfileBtn");
+    fields.disabled = true;
+    button.disabled = true;
+    button.textContent = "保存中…";
+    setSettingsStatus("変更を保存しています。");
 
-      try {
-        if (newUserId !== oldUserId) {
-          if (!/^[a-zA-Z0-9_]+$/.test(newUserId)) {
-            alert("ユーザーIDは半角英数字とアンダーバーのみ使用できます。");
-            if (saveBtn) { saveBtn.textContent = "変更を保存"; saveBtn.disabled = false; }
-            return;
-          }
-
-          if (db) {
-            const { data: existing } = await db.from("users_custom").select("user_id").eq("user_id", newUserId).maybeSingle();
-            if (existing) {
-              alert(`「${newUserId}」はすでに他のユーザーに使用されています。`);
-              if (saveBtn) { saveBtn.textContent = "変更を保存"; saveBtn.disabled = false; }
-              return;
-            }
-
-            const { error: idError } = await db.from("users_custom").update({
-              user_id: newUserId,
-              username: newUserId
-            }).eq("user_id", oldUserId);
-
-            if (idError) throw idError;
-
-            await Promise.all([
-              db.from("posts").update({ user_id: newUserId }).eq("user_id", oldUserId),
-              db.from("comments").update({ user_id: newUserId }).eq("user_id", oldUserId),
-              db.from("messages").update({ from_user_id: newUserId }).eq("from_user_id", oldUserId),
-              db.from("messages").update({ to_user_id: newUserId }).eq("to_user_id", oldUserId),
-              db.from("notifications").update({ to_user_id: newUserId }).eq("to_user_id", oldUserId),
-              db.from("notifications").update({ from_user_id: newUserId }).eq("from_user_id", oldUserId)
-            ]);
-          }
-
-          currentUser.userId = newUserId;
-          currentUser.username = newUserId;
-          postsData.forEach(p => { if (p.user_id === oldUserId) p.user_id = newUserId; });
-          commentsData.forEach(c => { if (c.user_id === oldUserId) c.user_id = newUserId; });
-        }
-
-        currentUser.nickname = newNick;
-        currentUser.bio = newBio;
-        currentUser.email = newEmail;
-        currentUser.avatar = currentAvatarBase64;
-        currentUser.notify_settings = newNotifySettings;
-        localStorage.setItem("okatari_user", JSON.stringify(currentUser));
-
-        const found = allUsersData.find(u => u.user_id === newUserId || u.user_id === oldUserId);
-        if (found) { 
-          found.user_id = newUserId; 
-          found.nickname = newNick; 
-          found.bio = newBio; 
-          found.email = newEmail;
-          found.avatar = currentAvatarBase64; 
-          found.notify_settings = newNotifySettings;
-        }
-
-        if (db) {
-          await db.from("users_custom").update({
-            nickname: newNick,
-            bio: newBio,
-            email: newEmail,
-            avatar: currentAvatarBase64,
-            notify_settings: newNotifySettings
-          }).eq("user_id", newUserId);
-        }
-
-        updateUserUI();
-        applySortAndRender();
-        renderMyProfileSpots();
-
-        if (saveBtn) { saveBtn.textContent = "変更を保存"; saveBtn.disabled = false; }
-        alert("設定を保存しました！");
-        document.querySelectorAll('[data-tab="tabProfile"]').forEach(el => el.click());
-      } catch (err) {
-        console.error("設定保存エラー:", err);
-        alert("保存エラー: " + err.message);
-        if (saveBtn) { saveBtn.textContent = "変更を保存"; saveBtn.disabled = false; }
+    try {
+      if (db) {
+        const { error } = await db.from("users_custom").update(values)
+          .eq("user_id", account.userId).select("user_id").single();
+        if (error) throw error;
       }
-    };
-  }
+      if (currentUser !== account) return;
+      if (!db) localStorage.setItem("okatari_user", JSON.stringify({ ...account, ...values }));
+      Object.assign(account, values);
+      const publicProfile = allUsersData.find(user => user.user_id === account.userId);
+      if (publicProfile) {
+        const { nickname, bio, avatar, notify_settings } = values;
+        Object.assign(publicProfile, { nickname, bio, avatar, notify_settings });
+      }
+      savedAccountSettings = JSON.stringify(values);
+      if (db) {
+        try {
+          localStorage.setItem("okatari_user", JSON.stringify(account));
+        } catch (error) {
+          console.warn("設定の端末保存エラー:", error);
+        }
+      }
+      updateUserUI();
+      applySortAndRender();
+      renderMyProfileSpots();
+      updateNotificationBadges(visibleAccountNotifications().filter(n => !n.is_read).length);
+      renderNotificationsPage();
+      setSettingsStatus("変更を保存しました。", "success");
+    } catch (error) {
+      console.error("設定保存エラー:", error);
+      if (currentUser === account) setSettingsStatus("保存できませんでした。もう一度お試しください。", "error");
+    } finally {
+      fields.disabled = false;
+      button.textContent = "変更を保存";
+      refreshSettingsSaveState(false);
+    }
+  };
 
   // DM送信
   safeOnClick("sendDmPageBtn", async () => {
