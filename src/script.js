@@ -1127,7 +1127,6 @@ function openSettingsPage() {
   if (preview) preview.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}">` : `<i class="fa-solid fa-user"></i>`;
   currentAvatarBase64 = currentUser.avatar || "";
   document.getElementById("settingsAvatarInput").value = "";
-  document.getElementById("avatarAdjustControls").style.display = "none";
   savedAccountSettings = JSON.stringify(readAccountSettings());
   refreshSettingsSaveState();
   document.getElementById("headerTabsBar").style.display = "none";
@@ -4392,108 +4391,132 @@ function setupEventListeners() {
     };
   }
 
-  // 設定アイコン画像（位置調整＆ズーム対応）
-  let rawAvatarImg = null;
+  // 写真を選んでから、専用画面で切り抜きを確定する。
   const avatarIn = document.getElementById("settingsAvatarInput");
-  const avatarControls = document.getElementById("avatarAdjustControls");
-  const avatarPosY = document.getElementById("avatarPosY");
+  const avatarEditor = document.getElementById("avatarEditor");
+  const avatarStage = document.getElementById("avatarCropStage");
+  const avatarCanvas = document.getElementById("avatarCropCanvas");
   const avatarZoom = document.getElementById("avatarZoom");
-  let avatarPositionX = 0.5;
-  const avatarPointers = new Map();
   const avatarPreview = document.getElementById("settingsAvatarPreview");
-  avatarPreview.style.touchAction = "none";
-  avatarPreview.addEventListener("pointerdown", event => {
-    if (!rawAvatarImg) return;
-    avatarPreview.setPointerCapture(event.pointerId);
+  let avatarImage = null;
+  let avatarPositionX = 0.5;
+  let avatarPositionY = 0.5;
+  let avatarReturnFocus = null;
+  const avatarPointers = new Map();
+  const clampAvatar = (value, min, max) => Math.min(max, Math.max(min, value));
+  function closeAvatarEditor() {
+    avatarEditor.hidden = true;
+    avatarImage = null;
+    avatarPointers.clear();
+    avatarIn.value = "";
+    document.body.classList.remove("avatar-editor-open");
+    if (avatarReturnFocus?.isConnected) avatarReturnFocus.focus();
+  }
+  function renderAvatarDraft() {
+    if (!avatarImage) return;
+    const ctx = avatarCanvas.getContext("2d");
+    const zoom = Number(avatarZoom.value);
+    const crop = Math.min(avatarImage.width, avatarImage.height) / zoom;
+    const x = (avatarImage.width - crop) * avatarPositionX;
+    const y = (avatarImage.height - crop) * avatarPositionY;
+    ctx.clearRect(0, 0, 400, 400);
+    ctx.drawImage(avatarImage, x, y, crop, crop, 0, 0, 400, 400);
+  }
+  function openAvatarEditor(image) {
+    avatarImage = image;
+    avatarPositionX = 0.5;
+    avatarPositionY = 0.5;
+    avatarZoom.value = 1;
+    avatarPointers.clear();
+    if (avatarEditor.hidden) avatarReturnFocus = document.activeElement;
+    avatarEditor.hidden = false;
+    document.body.classList.add("avatar-editor-open");
+    renderAvatarDraft();
+    avatarStage.focus();
+  }
+  document.getElementById("chooseAvatarBtn").addEventListener("click", () => avatarIn.click());
+  avatarPreview.addEventListener("click", () => avatarIn.click());
+  document.getElementById("avatarEditorReselect").addEventListener("click", () => { avatarIn.value = ""; avatarIn.click(); });
+  document.getElementById("avatarEditorCancel").addEventListener("click", closeAvatarEditor);
+  document.getElementById("avatarEditorApply").addEventListener("click", () => {
+    if (!avatarImage) return;
+    currentAvatarBase64 = avatarCanvas.toDataURL("image/jpeg", 0.85);
+    avatarPreview.innerHTML = `<img src="${currentAvatarBase64}" alt="設定したアイコン">`;
+    closeAvatarEditor();
+    refreshSettingsSaveState();
+  });
+  avatarEditor.addEventListener("click", event => {
+    if (event.target === avatarEditor) closeAvatarEditor();
+  });
+  document.addEventListener("keydown", event => {
+    if (avatarEditor.hidden) return;
+    if (event.key === "Escape") { event.preventDefault(); closeAvatarEditor(); }
+    if (event.key === "Tab") {
+      const focusable = [...avatarEditor.querySelectorAll('button, [tabindex="0"], input[type="range"]')];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+  avatarStage.addEventListener("keydown", event => {
+    if (!avatarImage || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const shift = event.shiftKey ? 0.04 : 0.015;
+    if (event.key === "ArrowLeft") avatarPositionX = clampAvatar(avatarPositionX - shift, 0, 1);
+    if (event.key === "ArrowRight") avatarPositionX = clampAvatar(avatarPositionX + shift, 0, 1);
+    if (event.key === "ArrowUp") avatarPositionY = clampAvatar(avatarPositionY - shift, 0, 1);
+    if (event.key === "ArrowDown") avatarPositionY = clampAvatar(avatarPositionY + shift, 0, 1);
+    renderAvatarDraft();
+  });
+  avatarStage.addEventListener("pointerdown", event => {
+    if (!avatarImage) return;
+    avatarStage.setPointerCapture(event.pointerId);
     avatarPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   });
-  avatarPreview.addEventListener("pointermove", event => {
+  avatarStage.addEventListener("pointermove", event => {
     const previous = avatarPointers.get(event.pointerId);
-    if (!previous || !rawAvatarImg) return;
+    if (!previous || !avatarImage) return;
     const other = [...avatarPointers.entries()].find(([id]) => id !== event.pointerId)?.[1];
     if (other) {
       const before = Math.hypot(previous.x - other.x, previous.y - other.y);
       const after = Math.hypot(event.clientX - other.x, event.clientY - other.y);
-      if (before > 0) avatarZoom.value = Math.min(4, Math.max(1, Number(avatarZoom.value) * after / before));
+      if (before > 0) avatarZoom.value = clampAvatar(Number(avatarZoom.value) * after / before, 1, 4);
     } else {
-      const size = avatarPreview.clientWidth;
-      const crop = Math.min(rawAvatarImg.width, rawAvatarImg.height) / Number(avatarZoom.value);
-      const horizontalRange = rawAvatarImg.width - crop;
-      const verticalRange = rawAvatarImg.height - crop;
-      if (horizontalRange > 0) avatarPositionX = Math.min(1, Math.max(0, avatarPositionX - (event.clientX - previous.x) * crop / size / horizontalRange));
-      if (verticalRange > 0) avatarPosY.value = Math.min(100, Math.max(0, Number(avatarPosY.value) - (event.clientY - previous.y) * crop / size / verticalRange * 100));
+      const size = avatarStage.clientWidth;
+      const crop = Math.min(avatarImage.width, avatarImage.height) / Number(avatarZoom.value);
+      const horizontalRange = avatarImage.width - crop;
+      const verticalRange = avatarImage.height - crop;
+      if (horizontalRange > 0) avatarPositionX = clampAvatar(avatarPositionX - (event.clientX - previous.x) * crop / size / horizontalRange, 0, 1);
+      if (verticalRange > 0) avatarPositionY = clampAvatar(avatarPositionY - (event.clientY - previous.y) * crop / size / verticalRange, 0, 1);
     }
     avatarPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    renderCroppedAvatar();
+    renderAvatarDraft();
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    avatarPreview.addEventListener(type, event => avatarPointers.delete(event.pointerId));
+    avatarStage.addEventListener(type, event => avatarPointers.delete(event.pointerId));
   }
-  avatarPreview.addEventListener("wheel", event => {
-    if (!rawAvatarImg) return;
+  avatarStage.addEventListener("wheel", event => {
+    if (!avatarImage) return;
     event.preventDefault();
-    avatarZoom.value = Math.min(4, Math.max(1, Number(avatarZoom.value) * Math.exp(-event.deltaY * 0.001)));
-    renderCroppedAvatar();
+    avatarZoom.value = clampAvatar(Number(avatarZoom.value) * Math.exp(-event.deltaY * 0.001), 1, 4);
+    renderAvatarDraft();
   }, { passive: false });
-
-  function renderCroppedAvatar() {
-    if (!rawAvatarImg) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = 400;
-    canvas.height = 400;
-    const ctx = canvas.getContext("2d");
-
-    const zoom = parseFloat(avatarZoom ? avatarZoom.value : 1) || 1;
-    const posYPercent = Number(avatarPosY.value) / 100;
-
-    let w = rawAvatarImg.width;
-    let h = rawAvatarImg.height;
-
-    let cropSize = Math.min(w, h) / zoom;
-    let sx = (w - cropSize) * avatarPositionX;
-    let sy = (h - cropSize) * posYPercent;
-
-    if (sx < 0) sx = 0;
-    if (sy < 0) sy = 0;
-    if (sx + cropSize > w) sx = w - cropSize;
-    if (sy + cropSize > h) sy = h - cropSize;
-
-    ctx.drawImage(rawAvatarImg, sx, sy, cropSize, cropSize, 0, 0, 400, 400);
-    currentAvatarBase64 = canvas.toDataURL("image/jpeg", 0.85);
-
-    const prev = document.getElementById("settingsAvatarPreview");
-    if (prev) prev.innerHTML = `<img src="${currentAvatarBase64}">`;
-    refreshSettingsSaveState();
-  }
-
-  if (avatarIn) {
-    avatarIn.addEventListener("change", function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const image = new Image();
-        image.onload = function() {
-          if (avatarIn.files[0] !== file) return;
-          rawAvatarImg = image;
-          avatarPositionX = 0.5;
-          avatarPointers.clear();
-          avatarPosY.value = 50;
-          avatarZoom.value = 1;
-          if (avatarControls) avatarControls.style.display = "flex";
-          renderCroppedAvatar();
-        };
-        image.onerror = () => {
-          if (avatarIn.files[0] === file) setSettingsStatus("画像を開けませんでした。別の画像を選んでください。", "error");
-        };
-        image.src = evt.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  if (avatarPosY) avatarPosY.addEventListener("input", renderCroppedAvatar);
-  if (avatarZoom) avatarZoom.addEventListener("input", renderCroppedAvatar);
+  avatarZoom.addEventListener("input", renderAvatarDraft);
+  avatarIn.addEventListener("change", event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setSettingsStatus("画像ファイルを選んでください。", "error"); avatarIn.value = ""; return; }
+    const reader = new FileReader();
+    reader.onerror = () => setSettingsStatus("画像を読み込めませんでした。", "error");
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => { if (avatarIn.files[0] === file) openAvatarEditor(image); };
+      image.onerror = () => setSettingsStatus("画像を開けませんでした。別の画像を選んでください。", "error");
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
 
   const profileForm = document.getElementById("profileSettingsForm");
   profileForm.addEventListener("input", () => {

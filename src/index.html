@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=account-settings">
+  <link rel="stylesheet" href="style.css?v=avatar-editor">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -423,17 +423,10 @@
             <h3><i class="fa-regular fa-user" aria-hidden="true"></i> プロフィール</h3>
             <div class="form-group" style="text-align:center;">
               <label for="settingsAvatarInput">アイコン画像</label>
-              <div id="settingsAvatarPreview" class="avatar-preview-circle"><i class="fa-solid fa-user"></i></div>
-              <input type="file" id="settingsAvatarInput" accept="image/*" style="margin-top:8px;">
-              
-              <!-- ★ 追加: アイコン位置・ズーム調整スライダー -->
-              <div class="avatar-crop-controls" id="avatarAdjustControls" style="display:none;">
-                <label for="avatarPosY">上下の位置調整</label>
-                <input type="range" id="avatarPosY" min="0" max="100" value="50">
-                <label for="avatarZoom">拡大・ズーム</label>
-                <input type="range" id="avatarZoom" min="1" max="4" step="0.01" value="1">
-                <small>画像をドラッグして位置を調整。2本指のピンチ、またはマウスホイールで拡大できます。</small>
-              </div>
+              <button type="button" id="settingsAvatarPreview" class="avatar-preview-circle" aria-label="アイコン用の写真を選ぶ"><i class="fa-solid fa-user"></i></button>
+              <button type="button" id="chooseAvatarBtn" class="avatar-choose-btn"><i class="fa-solid fa-camera" aria-hidden="true"></i> 写真を選ぶ</button>
+              <input type="file" id="settingsAvatarInput" accept="image/*" class="avatar-file-input" aria-label="アイコンに使う写真を選ぶ">
+              <small class="avatar-settings-hint">写真を選んでから、丸い枠に合わせて調整できます。</small>
             </div>
 
             <div class="form-group">
@@ -480,6 +473,26 @@
           </div>
         </form>
       </section>
+      <div id="avatarEditor" class="avatar-editor" role="dialog" aria-modal="true" aria-labelledby="avatarEditorTitle" hidden>
+        <div class="avatar-editor-panel">
+          <header class="avatar-editor-header">
+            <button type="button" id="avatarEditorCancel" class="avatar-editor-text-btn">キャンセル</button>
+            <h2 id="avatarEditorTitle">アイコンを調整</h2>
+            <button type="button" id="avatarEditorApply" class="avatar-editor-text-btn avatar-editor-apply">適用</button>
+          </header>
+          <div class="avatar-editor-body">
+            <p class="avatar-editor-kicker">PROFILE PHOTO</p>
+            <div id="avatarCropStage" class="avatar-crop-stage" tabindex="0" aria-label="写真をドラッグして位置を調整。方向キーでも移動できます。">
+              <canvas id="avatarCropCanvas" width="400" height="400"></canvas>
+              <div class="avatar-crop-shade" aria-hidden="true"></div>
+              <div class="avatar-crop-ring" aria-hidden="true"></div>
+            </div>
+            <p class="avatar-editor-help">ドラッグで移動 ・ 2本指で拡大縮小</p>
+            <div class="avatar-editor-zoom"><i class="fa-solid fa-minus" aria-hidden="true"></i><input type="range" id="avatarZoom" min="1" max="4" step="0.01" value="1" aria-label="写真の拡大率"><i class="fa-solid fa-plus" aria-hidden="true"></i></div>
+            <button type="button" id="avatarEditorReselect" class="avatar-editor-reselect"><i class="fa-regular fa-image" aria-hidden="true"></i> 別の写真を選ぶ</button>
+          </div>
+        </div>
+      </div>
       <!-- ★ 新設：OKATRI物語専用タブ -->
       <section id="tabStories" class="tab-pane">
         <div class="section-title-box">
@@ -1562,6 +1575,6 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="script.js?v=account-settings"></script>
+<script src="script.js?v=avatar-editor"></script>
 </body>
 </html>

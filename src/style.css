@@ -1527,11 +1527,38 @@ body:has(#tabDm.active) .mobile-bottom-nav {
 .account-settings-card small { color: var(--text-secondary); font-size: 11px; }
 .account-settings-card .form-group:last-child { margin-bottom: 0; }
 #settingsUserId { background: #f1f5f9; }
-#settingsAvatarInput { max-width: 100%; }
-#tabSettings .avatar-preview-circle { width: 220px; height: 220px; max-width: 100%; border: 3px solid #fff; box-shadow: 0 0 0 1px #cbd5e1, 0 8px 25px #0f172a15; cursor: grab; user-select: none; }
-#tabSettings .avatar-preview-circle:active { cursor: grabbing; }
-#tabSettings .avatar-preview-circle img { pointer-events: none; user-select: none; }
-#tabSettings .avatar-crop-controls { gap: 9px; padding: 16px; margin: 16px 0; border-radius: 12px; background: #f8fafc; }
+#tabSettings .avatar-preview-circle { width: 152px; height: 152px; max-width: 100%; border: 4px solid #fff; box-shadow: 0 0 0 1px #d9e7e6, 0 10px 28px #093d3a20; cursor: pointer; }
+#tabSettings .avatar-preview-circle img { pointer-events: none; }
+.avatar-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.avatar-choose-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 15px auto 7px; padding: 10px 19px; border: 1px solid #9dc9c5; border-radius: 999px; background: #effaf8; color: #075e59; font-weight: 700; cursor: pointer; }
+.avatar-choose-btn:hover { background: #dff3f0; }
+.avatar-settings-hint { display: block; }
+body.avatar-editor-open { overflow: hidden; }
+.avatar-editor[hidden] { display: none; }
+.avatar-editor { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 16px; background: #0b1719c9; backdrop-filter: blur(8px); }
+.avatar-editor-panel { width: min(100%, 490px); max-height: calc(100dvh - 32px); overflow-y: auto; background: #f9fbfa; border-radius: 24px; box-shadow: 0 30px 90px #0007; }
+.avatar-editor-header { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 20px 22px 14px; border-bottom: 1px solid #e5edeb; }
+.avatar-editor-header h2 { margin: 0; font-size: 17px; color: #183a39; text-align: center; }
+.avatar-editor-text-btn { padding: 8px 5px; border: 0; background: none; color: #536c69; font-size: 14px; font-weight: 700; cursor: pointer; }
+.avatar-editor-apply { color: #087a72; }
+.avatar-editor-body { display: flex; flex-direction: column; align-items: center; padding: 22px 22px 28px; }
+.avatar-editor-kicker { margin: 0 0 16px; color: #72908b; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+.avatar-crop-stage { position: relative; width: min(100%, 400px); aspect-ratio: 1; overflow: hidden; background: #263331; border-radius: 12px; cursor: grab; touch-action: none; user-select: none; outline: none; }
+.avatar-crop-stage:active { cursor: grabbing; }
+.avatar-crop-stage:focus-visible { outline: 3px solid #27a89a; outline-offset: 3px; }
+.avatar-crop-stage canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.avatar-crop-shade { position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 0 47.8%, #071211a8 48.2% 100%); pointer-events: none; }
+.avatar-crop-ring { position: absolute; inset: 2%; border: 2px solid #ffffffdb; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px #0003 inset; }
+.avatar-editor-help { margin: 18px 0 14px; color: #5e7470; font-size: 13px; }
+.avatar-editor-zoom { display: flex; align-items: center; gap: 16px; width: min(100%, 340px); color: #497a74; }
+.avatar-editor-zoom input { flex: 1; min-width: 0; accent-color: #087a72; }
+.avatar-editor-reselect { margin-top: 18px; padding: 9px 14px; border: 0; background: transparent; color: #087a72; font-size: 13px; font-weight: 700; cursor: pointer; }
+@media (max-width: 600px) {
+  .avatar-editor { padding: 0; background: #f9fbfa; backdrop-filter: none; }
+  .avatar-editor-panel { width: 100%; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; }
+  .avatar-editor-header { padding-top: max(18px, env(safe-area-inset-top)); }
+  .avatar-editor-body { flex: 1; justify-content: center; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
 .account-settings-actions {
   display: flex;
   align-items: center;
