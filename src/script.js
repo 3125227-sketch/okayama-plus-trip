@@ -346,6 +346,7 @@ let isLoadingPosts = false;
 async function initApp() {
   updateUserUI();
   setupNavigation();
+  initLocalDisplaySettings();
   initOkayamaMap();
   setupEventListeners();
   updateTimeModeUI();
@@ -661,6 +662,7 @@ async function sendNotification(toUserId, type, postId = null, postTitle = null)
     if (type === 'like' && s.likes === false) return;
     if (type === 'comment' && s.comments === false) return;
     if (type === 'follow' && s.follows === false) return;
+    if (type === 'message' && s.messages === false) return;
   }
 
   const newNotify = {
@@ -831,7 +833,7 @@ function visibleAccountNotifications() {
   if (typeof settings === "string") {
     try { settings = JSON.parse(settings); } catch { settings = null; }
   }
-  const preference = { like: "likes", comment: "comments", follow: "follows" };
+  const preference = { like: "likes", comment: "comments", follow: "follows", message: "messages" };
   return notificationsData.filter(notification => settings?.[preference[notification.type]] !== false);
 }
 
@@ -1033,6 +1035,7 @@ function setupNavigation() {
   });
 
   safeOnClick("goToSettingsBtn", openSettingsPage);
+  safeOnClick("sidebarSettingsLink", openSettingsPage);
   safeOnClick("drawerSettingsLink", openSettingsPage);
   safeOnClick("backFromSettingsBtn", () => {
     document.querySelectorAll('[data-tab="tabProfile"]').forEach(el => el.click());
@@ -1097,7 +1100,8 @@ function readAccountSettings() {
     notify_settings: {
       likes: document.getElementById("notifySettingLikes").checked,
       comments: document.getElementById("notifySettingComments").checked,
-      follows: document.getElementById("notifySettingFollows").checked
+      follows: document.getElementById("notifySettingFollows").checked,
+      messages: document.getElementById("notifySettingMessages").checked
     }
   };
 }
@@ -1116,8 +1120,6 @@ function refreshSettingsSaveState(updateMessage = true) {
 }
 
 function openSettingsPage() {
-  if (!currentUser) return;
-  if (document.getElementById("settingsFields").disabled) return;
   const userIdEl = document.getElementById("settingsUserId");
   const nick = document.getElementById("settingsNickname");
   const bio = document.getElementById("settingsBio");
@@ -1125,11 +1127,12 @@ function openSettingsPage() {
   const nLikes = document.getElementById("notifySettingLikes");
   const nCmts = document.getElementById("notifySettingComments");
   const nFollows = document.getElementById("notifySettingFollows");
+  const nMessages = document.getElementById("notifySettingMessages");
 
-  if (userIdEl) userIdEl.value = currentUser.userId || "";
-  if (nick) nick.value = currentUser.nickname || "";
-  if (bio) bio.value = currentUser.bio || "";
-  if (emailEl) emailEl.value = currentUser.email || "";
+  if (userIdEl) userIdEl.value = currentUser?.userId || "";
+  if (nick) nick.value = currentUser?.nickname || "";
+  if (bio) bio.value = currentUser?.bio || "";
+  if (emailEl) emailEl.value = currentUser?.email || "";
 
   if (currentUser) {
     let s = currentUser.notify_settings;
@@ -1140,12 +1143,14 @@ function openSettingsPage() {
     if (nLikes) nLikes.checked = s.likes !== false;
     if (nCmts) nCmts.checked = s.comments !== false;
     if (nFollows) nFollows.checked = s.follows !== false;
+    if (nMessages) nMessages.checked = s.messages !== false;
   }
 
   const preview = document.getElementById("settingsAvatarPreview");
-  if (preview) preview.innerHTML = currentUser.avatar ? `<img src="${currentUser.avatar}">` : `<i class="fa-solid fa-user"></i>`;
-  currentAvatarBase64 = currentUser.avatar || "";
+  if (preview) preview.innerHTML = currentUser?.avatar ? `<img src="${currentUser.avatar}">` : `<i class="fa-solid fa-user"></i>`;
+  currentAvatarBase64 = currentUser?.avatar || "";
   document.getElementById("settingsAvatarInput").value = "";
+  document.getElementById("settingsFields").disabled = !currentUser;
   savedAccountSettings = JSON.stringify(readAccountSettings());
   refreshSettingsSaveState();
   document.getElementById("headerTabsBar").style.display = "none";
@@ -1153,7 +1158,44 @@ function openSettingsPage() {
   
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
   document.getElementById("tabSettings").classList.add("active");
-  document.getElementById("pageTitle").textContent = "アカウント設定";
+  document.getElementById("pageTitle").textContent = "設定";
+  showSettingsPanel(currentUser ? "profile" : "app");
+}
+
+function showSettingsPanel(panel) {
+  document.querySelectorAll(".settings-category").forEach(button => {
+    const active = button.dataset.settingsPanel === panel;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll("[data-settings-section]").forEach(section => {
+    section.hidden = section.dataset.settingsSection !== panel;
+  });
+  document.getElementById("profileSettingsForm").hidden = panel === "display" || panel === "app";
+  document.querySelector("#tabSettings .account-settings-actions").hidden = panel === "display" || panel === "app";
+}
+
+function initLocalDisplaySettings() {
+  const large = document.getElementById("settingsLargeText");
+  const motion = document.getElementById("settingsReduceMotion");
+  try {
+    large.checked = localStorage.getItem("okatri_large_text") === "true";
+    motion.checked = localStorage.getItem("okatri_reduce_motion") === "true";
+  } catch (error) { console.warn("表示設定を読み込めませんでした", error); }
+  const apply = () => {
+    document.body.classList.toggle("settings-large-text", large.checked);
+    document.body.classList.toggle("settings-reduce-motion", motion.checked);
+    try {
+      localStorage.setItem("okatri_large_text", String(large.checked));
+      localStorage.setItem("okatri_reduce_motion", String(motion.checked));
+    } catch (error) { console.warn("表示設定を保存できませんでした", error); }
+  };
+  large.addEventListener("change", apply);
+  motion.addEventListener("change", apply);
+  apply();
+  document.querySelectorAll(".settings-category").forEach(button => {
+    button.addEventListener("click", () => showSettingsPanel(button.dataset.settingsPanel));
+  });
 }
 
 function openMobileDrawer() {
@@ -3731,7 +3773,7 @@ function updateUserUI() {
     if (followingCount) followingCount.textContent = "0";
     if (followerCount) followerCount.textContent = "0";
     if (goToSettingsBtn) goToSettingsBtn.style.display = "none";
-    if (drawerSettingsLink) drawerSettingsLink.style.display = "none";
+    if (drawerSettingsLink) drawerSettingsLink.style.display = "flex";
     if (adminRallyArea) adminRallyArea.style.display = "none";
     if (myAvatarBox) myAvatarBox.innerHTML = `<i class="fa-solid fa-user"></i>`;
     if (sidebarAvatarIcon) sidebarAvatarIcon.innerHTML = `<i class="fa-solid fa-user"></i>`;
