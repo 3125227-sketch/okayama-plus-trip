@@ -22,6 +22,7 @@ jobs:
           java-version: '21'
       - run: npm install --no-audit --no-fund
       - run: npx cap add android
+      - run: npx capacitor-assets generate --android
       - run: node scripts/prepare-android.mjs
       - run: npx cap sync android
       - run: ./gradlew assembleDebug --no-daemon

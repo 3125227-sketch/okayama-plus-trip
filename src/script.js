@@ -1167,6 +1167,12 @@ function setupNavigation() {
   safeOnClick("sidebarSettingsLink", openSettingsPage);
   safeOnClick("drawerSettingsLink", openSettingsPage);
   safeOnClick("backFromSettingsBtn", () => {
+    const settings = document.getElementById("tabSettings");
+    if (window.matchMedia("(max-width: 700px)").matches && settings.classList.contains("settings-detail-open")) {
+      settings.classList.remove("settings-detail-open");
+      document.getElementById("settingsPageTitle").textContent = "設定";
+      return;
+    }
     document.querySelectorAll('[data-tab="tabProfile"]').forEach(el => el.click());
   });
   safeOnClick("backFromDmBtn", () => {
@@ -1277,6 +1283,11 @@ function openSettingsPage() {
 
   const preview = document.getElementById("settingsAvatarPreview");
   if (preview) preview.innerHTML = currentUser?.avatar ? `<img src="${currentUser.avatar}">` : `<i class="fa-solid fa-user"></i>`;
+  const menuAvatar = document.getElementById("settingsMenuAvatar");
+  if (menuAvatar) menuAvatar.innerHTML = currentUser?.avatar ? `<img src="${currentUser.avatar}" alt="">` : `<i class="fa-solid fa-user"></i>`;
+  document.getElementById("settingsMenuName").textContent = currentUser?.nickname || "プロフィール";
+  document.getElementById("settingsMenuId").textContent = currentUser?.userId || "プロフィールを編集";
+  document.getElementById("settingsLogoutBtn").hidden = !currentUser;
   currentAvatarBase64 = currentUser?.avatar || "";
   document.getElementById("settingsAvatarInput").value = "";
   document.getElementById("settingsFields").disabled = !currentUser;
@@ -1287,11 +1298,14 @@ function openSettingsPage() {
   
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
   document.getElementById("tabSettings").classList.add("active");
+  document.getElementById("tabSettings").classList.remove("settings-detail-open");
   document.getElementById("pageTitle").textContent = "設定";
-  showSettingsPanel(currentUser ? "profile" : "app");
+  showSettingsPanel(currentUser ? "profile" : "app", false);
 }
 
-function showSettingsPanel(panel) {
+function showSettingsPanel(panel, openDetail = true) {
+  const settings = document.getElementById("tabSettings");
+  settings.classList.toggle("settings-detail-open", openDetail);
   document.querySelectorAll(".settings-category").forEach(button => {
     const active = button.dataset.settingsPanel === panel;
     button.classList.toggle("active", active);
@@ -1302,6 +1316,9 @@ function showSettingsPanel(panel) {
   });
   document.getElementById("profileSettingsForm").hidden = panel === "display" || panel === "app";
   document.querySelector("#tabSettings .account-settings-actions").hidden = panel === "display" || panel === "app";
+  const selected = document.querySelector(`.settings-category[data-settings-panel="${panel}"]`);
+  const heading = panel === "profile" ? "プロフィール" : selected?.querySelector("span:not(.settings-profile-avatar):not(.settings-profile-copy)")?.textContent?.trim() || "設定";
+  document.getElementById("settingsPageTitle").textContent = openDetail && window.matchMedia("(max-width: 700px)").matches ? heading : "設定";
 }
 
 function initLocalDisplaySettings() {
@@ -1339,19 +1356,28 @@ function closeMobileDrawer() {
 function updateTimeModeUI() {
   const icon = document.getElementById("timeModeIcon");
   const label = document.getElementById("timeModeStatusLabel");
-  const dayBtn = document.getElementById("setTimeDayBtn");
-  const nightBtn = document.getElementById("setTimeNightBtn");
+  const toggle = document.getElementById("toggleTimeModeBtn");
 
   if (currentActiveTimeMode === "day") {
     if (icon) icon.innerHTML = '<i class="fa-solid fa-sun" style="color:#d97706;"></i>';
     if (label) label.textContent = "朝・昼版 (3:00〜17:59)";
-    if (dayBtn) dayBtn.classList.add("active");
-    if (nightBtn) nightBtn.classList.remove("active");
+    if (toggle) {
+      toggle.classList.remove("night-btn");
+      toggle.classList.add("day-btn");
+      toggle.innerHTML = '<i class="fa-solid fa-sun" aria-hidden="true"></i>';
+      toggle.setAttribute("aria-label", "夜モードに切り替える");
+      toggle.title = "夜モードに切り替える";
+    }
   } else {
     if (icon) icon.innerHTML = '<i class="fa-solid fa-moon" style="color:#64748b;"></i>';
     if (label) label.textContent = "夜版 (18:00〜2:59)";
-    if (nightBtn) nightBtn.classList.add("active");
-    if (dayBtn) dayBtn.classList.remove("active");
+    if (toggle) {
+      toggle.classList.remove("day-btn");
+      toggle.classList.add("night-btn");
+      toggle.innerHTML = '<i class="fa-solid fa-moon" aria-hidden="true"></i>';
+      toggle.setAttribute("aria-label", "昼モードに切り替える");
+      toggle.title = "昼モードに切り替える";
+    }
   }
 }
 
@@ -4030,8 +4056,7 @@ function setupEventListeners() {
   });
 
   // 昼夜切り替えボタン
-  safeOnClick("setTimeDayBtn", () => setTimeMode("day"));
-  safeOnClick("setTimeNightBtn", () => setTimeMode("night"));
+  safeOnClick("toggleTimeModeBtn", () => setTimeMode(currentActiveTimeMode === "day" ? "night" : "day"));
 
   // 公式ボタン
   safeOnClick("openCreateBadgeModalBtn", () => document.getElementById("createBadgeModal").classList.add("show"));
@@ -5080,6 +5105,10 @@ function setupEventListeners() {
   safeOnClick("mobileAuthBtn", handleAuthClick);
   safeOnClick("sidebarAuthBtn", handleAuthClick);
   safeOnClick("drawerAuthBtn", handleAuthClick);
+  safeOnClick("settingsLogoutBtn", () => {
+    handleAuthClick();
+    if (!currentUser) openSettingsPage();
+  });
 
   let isRegister = false;
   safeOnClick("tabSwitchLogin", () => {

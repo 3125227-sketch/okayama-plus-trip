@@ -1269,6 +1269,17 @@ body:has(#tabDm.active) .mobile-bottom-nav {
   color: #f8fafc;
   border-color: #0f172a;
 }
+#toggleTimeModeBtn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 18px;
+}
+#toggleTimeModeBtn.day-btn { background: #fff2c4; color: #ad5b00; border-color: #f5ce73; }
+#toggleTimeModeBtn.night-btn { background: #17243c; color: #f4f6ff; border-color: #17243c; }
+#toggleTimeModeBtn:focus-visible { outline: 3px solid var(--primary-accent); outline-offset: 3px; }
 
 /* ==========================================
    【修正】スマホのアチーブメント詳細モーダル（中央寄せ）
@@ -3235,6 +3246,152 @@ body.avatar-editor-open { overflow: hidden; }
 @media(max-width:900px) { #tabRoutes .route-two-col { grid-template-columns:1fr; } #tabRoutes #routeResultArea { position:static; } }
 @media(max-width:600px) { #tabRoutes .section-title-box { padding:0; } #tabRoutes .section-heading { font-size:23px; } #tabRoutes .route-mode-tabs { grid-template-columns:1fr; } #tabRoutes .mode-tab { min-height:48px; } #tabRoutes .route-form-col > .clean-card-box { padding:16px; } #tabRoutes #routePlaceholder,#tabRoutes #routeResultArea { padding:18px; } }
 @media(max-width:600px) { #tabStories .section-title-box { padding:0; } }
+
+/* Settings: a grouped list on phones and a side menu on wide screens. */
+#tabSettings {
+  background: #0d0e11;
+  color: #f5f5f7;
+  border-radius: 22px;
+  padding: 28px;
+  min-height: 650px;
+}
+#tabSettings .account-settings-header {
+  max-width: none;
+  margin-bottom: 28px;
+  justify-content: flex-start;
+}
+#tabSettings .account-settings-header .section-heading { color: #fff; }
+#tabSettings .account-settings-header .section-desc { color: #a1a1aa; }
+.settings-back-btn {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: #252529;
+  color: #fff;
+  cursor: pointer;
+  font-size: 16px;
+}
+.settings-back-btn:hover { background: #39393f; }
+#tabSettings .settings-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+#tabSettings .settings-category-nav {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 3px;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+#tabSettings .settings-group-label {
+  display: block;
+  margin: 19px 8px 7px;
+  color: #9d9da5;
+  font-size: 12px;
+  font-weight: 700;
+}
+#tabSettings .settings-group-label:first-of-type { margin-top: 8px; }
+#tabSettings .settings-category {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 15px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: #202024;
+  color: #f5f5f7;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 650;
+}
+#tabSettings .settings-category > i:first-child { width: 23px; text-align: center; font-size: 17px; }
+#tabSettings .settings-category > span:not(.settings-profile-avatar) { flex: 1; min-width: 0; }
+#tabSettings .settings-category:hover, #tabSettings .settings-category.active {
+  background: #303037;
+  border-color: #42424b;
+  color: #fff;
+}
+#tabSettings .settings-category.active { box-shadow: inset 3px 0 var(--primary-accent); }
+#tabSettings .settings-chevron { margin-left: auto; color: #9999a3; font-size: 13px; }
+#tabSettings .settings-profile-link { min-height: 90px; margin-bottom: 9px; }
+#tabSettings .settings-profile-avatar {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #383841;
+  font-size: 22px;
+}
+#tabSettings .settings-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+#tabSettings .settings-profile-copy strong, #tabSettings .settings-profile-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tabSettings .settings-profile-copy strong { font-size: 16px; }
+#tabSettings .settings-profile-copy small { margin-top: 4px; color: #a8a8b1; font-size: 11px; }
+#tabSettings .settings-logout-btn {
+  min-height: 52px;
+  margin-top: 27px;
+  border: 1px solid #4b2a35;
+  border-radius: 14px;
+  background: #282226;
+  color: #ff668e;
+  font-weight: 700;
+  cursor: pointer;
+}
+#tabSettings .settings-logout-btn i { margin-right: 9px; }
+#tabSettings .settings-panel-area { min-width: 0; }
+#tabSettings #profileSettingsForm, #tabSettings .settings-extra-panel { max-width: none; margin: 0; }
+#tabSettings .account-settings-card {
+  background: #202024;
+  border: 1px solid #34343a;
+  border-radius: 18px;
+  color: #f5f5f7;
+  box-shadow: none;
+}
+#tabSettings .account-settings-card h3 { color: #fff; }
+#tabSettings .account-settings-card small, #tabSettings .settings-extra-panel p, #tabSettings .settings-local-note { color: #aaaab4; }
+#tabSettings .form-group label, #tabSettings .switch-row { color: #f2f2f4; }
+#tabSettings .form-group input:not([type="file"]), #tabSettings .form-group textarea, #tabSettings #settingsLanguage {
+  background: #303037;
+  border-color: #484850;
+  color: #fff;
+}
+#tabSettings .form-group input::placeholder, #tabSettings .form-group textarea::placeholder { color: #a0a0a9; }
+#tabSettings #settingsUserId { background: #29292e; }
+#tabSettings .switch-row { border-color: #414147; }
+#tabSettings .settings-extra-panel a:not(.btn-primary) { color: #f2a2be; }
+#tabSettings #settingsSaveStatus { color: #c9c9d0; }
+@media (max-width: 700px) {
+  body:has(#tabSettings.active) .mobile-header, body:has(#tabSettings.active) .mobile-bottom-nav { display: none; }
+  body:has(#tabSettings.active) .app-main {
+    max-width: none;
+    background: #0d0e11;
+    padding: calc(18px + var(--app-safe-top)) 16px calc(24px + var(--app-safe-bottom));
+  }
+  #tabSettings { min-height: calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom)); border-radius: 0; padding: 0; }
+  #tabSettings .account-settings-header { display: grid; grid-template-columns: 40px 1fr 40px; gap: 8px; margin: 0 0 27px; }
+  #tabSettings .account-settings-header > div { grid-column: 2; text-align: center; }
+  #tabSettings .account-settings-header .section-heading { margin: 0; font-size: 22px; }
+  #tabSettings .account-settings-header .section-desc { display: none; }
+  #tabSettings .settings-layout { display: block; }
+  #tabSettings .settings-category-nav { width: 100%; }
+  #tabSettings .settings-category { min-height: 58px; border-radius: 14px; }
+  #tabSettings .settings-profile-link { min-height: 94px; }
+  #tabSettings .settings-panel-area { display: none; }
+  #tabSettings.settings-detail-open .settings-category-nav { display: none; }
+  #tabSettings.settings-detail-open .settings-panel-area { display: block; }
+}
 .story-card-thumb-wrap {
   position: relative;
   width: 100%;

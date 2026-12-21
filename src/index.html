@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=android-safe-area">
+  <link rel="stylesheet" href="style.css?v=settings-layout">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -145,8 +145,7 @@
     <span id="timeModeStatusLabel">朝・昼版 (3:00〜17:59)</span>
   </div>
   <div class="time-mode-tabs">
-    <button class="time-mode-btn day-btn active" id="setTimeDayBtn"><i class="fa-solid fa-sun"></i> 昼モード</button>
-    <button class="time-mode-btn night-btn" id="setTimeNightBtn"><i class="fa-solid fa-moon"></i> 夜モード</button>
+    <button type="button" class="time-mode-btn day-btn" id="toggleTimeModeBtn" aria-label="夜モードに切り替える" title="夜モードに切り替える"><i class="fa-solid fa-sun" aria-hidden="true"></i></button>
   </div>
 </div>
         <!-- 投稿グリッド（PC・スマホ両対応） -->
@@ -419,16 +418,22 @@
       <!-- 9. 設定専用ページ -->
       <section id="tabSettings" class="tab-pane">
         <header class="account-settings-header">
-          <div><h2 class="section-heading">設定</h2><p class="section-desc">自分に合った使い方に調整できます</p></div>
-          <button type="button" class="btn-secondary" id="backFromSettingsBtn"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> マイページ</button>
+          <button type="button" class="settings-back-btn" id="backFromSettingsBtn" aria-label="戻る"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+          <div><h2 class="section-heading" id="settingsPageTitle">設定</h2><p class="section-desc">自分に合った使い方に調整できます</p></div>
         </header>
+        <div class="settings-layout">
         <nav class="settings-category-nav" aria-label="設定の項目">
-          <button type="button" class="settings-category active" data-settings-panel="profile"><i class="fa-regular fa-user"></i> プロフィール</button>
-          <button type="button" class="settings-category" data-settings-panel="account"><i class="fa-regular fa-id-card"></i> アカウント</button>
-          <button type="button" class="settings-category" data-settings-panel="notifications"><i class="fa-regular fa-bell"></i> 通知</button>
-          <button type="button" class="settings-category" data-settings-panel="display"><i class="fa-solid fa-sliders"></i> 表示</button>
-          <button type="button" class="settings-category" data-settings-panel="app"><i class="fa-solid fa-mobile-screen"></i> アプリ情報</button>
+          <button type="button" class="settings-category settings-profile-link active" data-settings-panel="profile"><span class="settings-profile-avatar" id="settingsMenuAvatar"><i class="fa-solid fa-user"></i></span><span class="settings-profile-copy"><strong id="settingsMenuName">プロフィール</strong><small id="settingsMenuId">プロフィールを編集</small></span><i class="fa-solid fa-chevron-right settings-chevron" aria-hidden="true"></i></button>
+          <span class="settings-group-label">アカウント</span>
+          <button type="button" class="settings-category" data-settings-panel="account"><i class="fa-regular fa-id-card"></i><span>アカウント情報</span><i class="fa-solid fa-chevron-right settings-chevron" aria-hidden="true"></i></button>
+          <span class="settings-group-label">設定</span>
+          <button type="button" class="settings-category" data-settings-panel="notifications"><i class="fa-regular fa-bell"></i><span>通知</span><i class="fa-solid fa-chevron-right settings-chevron" aria-hidden="true"></i></button>
+          <button type="button" class="settings-category" data-settings-panel="display"><i class="fa-solid fa-sliders"></i><span>表示</span><i class="fa-solid fa-chevron-right settings-chevron" aria-hidden="true"></i></button>
+          <span class="settings-group-label">このアプリについて</span>
+          <button type="button" class="settings-category" data-settings-panel="app"><i class="fa-solid fa-mobile-screen"></i><span>アプリ情報・ダウンロード</span><i class="fa-solid fa-chevron-right settings-chevron" aria-hidden="true"></i></button>
+          <button type="button" class="settings-logout-btn" id="settingsLogoutBtn" hidden><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> ログアウト</button>
         </nav>
+        <div class="settings-panel-area">
         <form id="profileSettingsForm">
           <fieldset id="settingsFields">
           <section class="clean-card-box account-settings-card" data-settings-section="profile">
@@ -502,6 +507,8 @@
           <a class="btn-primary settings-apk-button" href="https://github.com/3125227-sketch/okayama-plus-trip/releases/download/apk-preview/OKATRI-preview.apk"><i class="fa-brands fa-android"></i> Android版APKをダウンロード</a>
           <small>プレビュー版です。インストール時は端末の案内に従ってください。</small>
         </section>
+        </div>
+        </div>
       </section>
       <div id="avatarEditor" class="avatar-editor" role="dialog" aria-modal="true" aria-labelledby="avatarEditorTitle" hidden>
         <div class="avatar-editor-panel">
@@ -1608,7 +1615,7 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="script.js?v=multilingual"></script>
+<script src="script.js?v=settings-layout"></script>
 <script src="i18n.js?v=on-device"></script>
 </body>
 </html>
