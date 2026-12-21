@@ -66,6 +66,17 @@
     timer = setTimeout(scan, 160);
   }
   async function translateBatch(texts) {
+    const nativeTranslation = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Translation;
+    if (nativeTranslation) {
+      const targetLanguage = language === 'zh-CN' ? 'zh' : language;
+      const results = [];
+      for (const item of texts) {
+        const result = await nativeTranslation.translate({ text: item, sourceLanguage: 'ja', targetLanguage });
+        if (typeof result?.text !== 'string') throw new Error('Invalid on-device translation response');
+        results.push(result.text);
+      }
+      return results;
+    }
     if ('Translator' in window) {
       try {
         if (translatorLanguage !== language) {
@@ -77,12 +88,7 @@
         return await Promise.all(texts.map(text => translator.translate(text)));
       } catch (error) { console.warn('端末内翻訳を利用できません', error); }
     }
-    if (typeof db !== 'undefined' && db) {
-      const { data, error } = await db.functions.invoke('translate', { body: { target: language, texts } });
-      if (error || !Array.isArray(data?.translations)) throw error || new Error('Invalid translation response');
-      return data.translations;
-    }
-    throw new Error('Translation service unavailable');
+    throw new Error('On-device translation is unavailable');
   }
   async function processPending() {
     if (busy || language === 'ja' || !pending.size) return;
@@ -117,7 +123,7 @@
       setStatus('');
     } catch (error) {
       console.warn('翻訳できませんでした', error);
-      setStatus('一部の文章を翻訳できませんでした。通信状態を確認してください。');
+      setStatus('この端末では自動翻訳を利用できません。原文を表示しています。');
     } finally {
       busy = false;
       if (pending.size) setTimeout(processPending, 1200);

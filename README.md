@@ -6,16 +6,7 @@
 
 ## 表示言語
 
-設定の「表示」から日本語・英語・簡体字中国語を選べます。画面に表示された文章を翻訳し、投稿・コメントなど後から表示される文章も対象にします。元データは変更せず、翻訳結果は端末に保存します。対応ブラウザーでは端末内の翻訳を使い、それ以外ではSupabaseの`translate` Edge Functionを使います。Geminiの利用量を抑えるため、翻訳は選択された言語の表示中の文章だけに行い、重複する文章はキャッシュします。
-
-### Google Cloud Translationへの切り替え
-
-`supabase/functions/translate-cloud/index.js` にCloud Translation Basic (v2)版を用意しています。APIキーと請求設定ができるまでは既存の`translate`を利用します。切り替えると翻訳にGemini APIを使わなくなります。ルート作成のAI機能は別です。
-
-1. Google Cloudで請求先を設定し、Cloud Translation APIを有効にします。Cloud Translation APIだけに制限したAPIキーを作ります。料金と利用上限を確認してください。
-2. SupabaseのEdge Function secretに`GOOGLE_CLOUD_TRANSLATION_API_KEY`としてキーを登録します。キーの値をリポジトリやブラウザー側に入れないでください。
-3. `supabase functions deploy translate-cloud --project-ref <project-ref>`で関数を公開し、ログインした状態で英語と簡体字中国語への翻訳を確認します。
-4. `src/i18n.js`の`db.functions.invoke('translate', ...)`を`db.functions.invoke('translate-cloud', ...)`に変更して公開します。切り替え後に旧`translate`関数を停止できます。
+設定の「表示」から日本語・英語・簡体字中国語を選べます。元データは変更せず、翻訳結果は端末に保存します。Android APKでは無料のML Kit端末内翻訳を使用します。対応するChromeではブラウザー内の翻訳を使用します。いずれも最初の利用時に言語データのダウンロードが必要な場合があります。端末内翻訳に対応しない環境では、共通の画面ラベルのみ辞書で切り替え、投稿・コメントなどは原文で表示します。翻訳用の有料APIは呼び出しません。
 
 ## Android版APK
 
