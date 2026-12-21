@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=appearance-settings">
+  <link rel="stylesheet" href="style.css?v=menu-other-settings">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -38,20 +38,21 @@
 
     <nav class="sidebar-nav">
       <div class="sidebar-item active" data-tab="tabPosts"><i class="fa-solid fa-layer-group s-icon"></i> タイムライン</div>
-           <div class="sidebar-item" data-tab="tabNotifications">
-        <i class="fa-regular fa-bell s-icon"></i> 通知 
-        <span class="notify-badge-count" id="sidebarNotifyCount" style="position:static; margin-left:6px; display:none;">0</span>
-      </div>
       <div class="sidebar-item" data-tab="tabArea"><i class="fa-solid fa-map-location-dot s-icon"></i> エリアマップ</div>
-      <div class="sidebar-item" data-tab="tabDiary"><i class="fa-solid fa-book-open s-icon"></i> 旅の記録</div>
       <div class="sidebar-item" data-tab="tabRoutes"><i class="fa-solid fa-route s-icon"></i> ルート作成</div>
-      <!-- サイドバー & ドロワーの nav に追加 -->
-      <div class="sidebar-item" data-tab="tabStories"><i class="fa-solid fa-book-bookmark s-icon"></i> OKATRI物語</div>
       <div class="sidebar-item" data-tab="tabAchievements"><i class="fa-solid fa-award s-icon"></i> アチーブメント図鑑</div>
       <div class="sidebar-item" data-tab="tabAccounts"><i class="fa-solid fa-magnifying-glass s-icon"></i> 検索</div>
-      <div class="sidebar-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question s-icon"></i> オカトリについて</div>
       <div class="sidebar-item" data-tab="tabProfile"><i class="fa-regular fa-user s-icon"></i> マイページ</div>
-      <div class="sidebar-item" data-tab="tabSettings" id="sidebarSettingsLink"><i class="fa-solid fa-gear s-icon"></i> 設定</div>
+      <details class="menu-other-group">
+        <summary class="sidebar-item"><i class="fa-solid fa-ellipsis s-icon"></i> その他 <span class="menu-other-count notify-badge-count" id="sidebarNotifyCount">0</span><i class="fa-solid fa-chevron-down menu-other-chevron" aria-hidden="true"></i></summary>
+        <div class="menu-other-items">
+          <div class="sidebar-item" data-tab="tabNotifications"><i class="fa-regular fa-bell s-icon"></i> 通知</div>
+          <div class="sidebar-item" data-tab="tabDiary"><i class="fa-solid fa-book-open s-icon"></i> 旅の記録</div>
+          <div class="sidebar-item" data-tab="tabStories"><i class="fa-solid fa-book-bookmark s-icon"></i> OKATRI物語</div>
+          <div class="sidebar-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question s-icon"></i> オカトリについて</div>
+          <div class="sidebar-item" data-tab="tabSettings" id="sidebarSettingsLink"><i class="fa-solid fa-gear s-icon"></i> 設定</div>
+        </div>
+      </details>
     </nav>
 
     <div class="sidebar-user-card">
@@ -75,17 +76,21 @@
 
     <nav class="drawer-nav">
       <div class="drawer-item" data-tab="tabPosts"><i class="fa-solid fa-layer-group d-icon"></i> ホーム</div>
-      <div class="drawer-item" data-tab="tabNotifications"><i class="fa-regular fa-bell d-icon"></i> 通知</div>
       <div class="drawer-item" data-tab="tabArea"><i class="fa-solid fa-map-location-dot d-icon"></i> エリアマップ</div>
-      <div class="drawer-item" data-tab="tabDiary"><i class="fa-solid fa-book-open d-icon"></i> 旅の記録</div>
       <div class="drawer-item" data-tab="tabRoutes"><i class="fa-solid fa-route d-icon"></i> ルート作成</div>
-      <!-- mobileDrawer の drawer-nav に追加 -->
-      <div class="drawer-item" data-tab="tabStories"><i class="fa-solid fa-book-bookmark d-icon"></i> OKATRI物語</div>
       <div class="drawer-item" data-tab="tabAchievements"><i class="fa-solid fa-award d-icon"></i> アチーブメント図鑑</div>
       <div class="drawer-item" data-tab="tabAccounts"><i class="fa-solid fa-magnifying-glass d-icon"></i> 検索</div>
-      <div class="drawer-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question d-icon"></i> オカトリについて</div>
       <div class="drawer-item" data-tab="tabProfile"><i class="fa-regular fa-user d-icon"></i> マイページ</div>
-      <div class="drawer-item" data-tab="tabSettings" id="drawerSettingsLink"><i class="fa-solid fa-gear d-icon"></i> 設定</div>
+      <details class="menu-other-group">
+        <summary class="drawer-item"><i class="fa-solid fa-ellipsis d-icon"></i> その他 <span class="menu-other-count notify-badge-count" id="drawerNotifyCount">0</span><i class="fa-solid fa-chevron-down menu-other-chevron" aria-hidden="true"></i></summary>
+        <div class="menu-other-items">
+          <div class="drawer-item" data-tab="tabNotifications"><i class="fa-regular fa-bell d-icon"></i> 通知</div>
+          <div class="drawer-item" data-tab="tabDiary"><i class="fa-solid fa-book-open d-icon"></i> 旅の記録</div>
+          <div class="drawer-item" data-tab="tabStories"><i class="fa-solid fa-book-bookmark d-icon"></i> OKATRI物語</div>
+          <div class="drawer-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question d-icon"></i> オカトリについて</div>
+          <div class="drawer-item" data-tab="tabSettings" id="drawerSettingsLink"><i class="fa-solid fa-gear d-icon"></i> 設定</div>
+        </div>
+      </details>
     </nav>
 
     <div class="drawer-footer">
@@ -103,10 +108,10 @@
       <div class="mobile-header-top">
         <button class="hamburger-btn" id="openDrawerBtn" title="メニュー"><i class="fa-solid fa-bars"></i></button>
         <div class="header-title-centered" id="pageTitle">OKATRI</div>
-        <div class="notify-bell-wrap" id="mobileNotifyBellBtn" title="通知">
-          <i class="fa-regular fa-bell" style="font-size:18px; color:var(--text-primary);"></i>
+        <button type="button" class="notify-bell-wrap header-action-btn" id="mobileNotifyBellBtn" title="通知" aria-label="通知">
+          <i class="fa-regular fa-bell" id="mobileHeaderActionIcon" aria-hidden="true"></i>
           <span class="notify-badge-count" id="mobileNotifyCount">0</span>
-        </div>
+        </button>
       </div>
 
       <!-- ★ ヘッダー固定の切り替えバー -->
@@ -351,10 +356,7 @@
 
       <!-- 7. マイページタブ -->
       <section id="tabProfile" class="tab-pane">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-          <h2 class="section-heading" style="margin:0;">マイページ</h2>
-          <button class="btn-secondary" id="goToSettingsBtn" style="display:none;"><i class="fa-solid fa-gear"></i> 設定</button>
-        </div>
+        <h2 class="section-heading" style="margin-bottom:16px;">マイページ</h2>
         
         <div class="profile-card">
           <div class="profile-avatar-box" id="myAvatarBox"><i class="fa-solid fa-user"></i></div>
@@ -1617,7 +1619,7 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="script.js?v=appearance-settings-2"></script>
+<script src="script.js?v=menu-other-settings"></script>
 <script src="i18n.js?v=on-device"></script>
 </body>
 </html>

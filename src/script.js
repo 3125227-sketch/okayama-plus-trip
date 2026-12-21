@@ -914,6 +914,7 @@ async function fetchNotifications() {
 function updateNotificationBadges(count) {
   const mBadge = document.getElementById("mobileNotifyCount");
   const sBadge = document.getElementById("sidebarNotifyCount");
+  const dBadge = document.getElementById("drawerNotifyCount");
   if (mBadge) {
     mBadge.textContent = count;
     mBadge.style.display = count > 0 ? "inline-block" : "none";
@@ -921,6 +922,10 @@ function updateNotificationBadges(count) {
   if (sBadge) {
     sBadge.textContent = count;
     sBadge.style.display = count > 0 ? "inline-block" : "none";
+  }
+  if (dBadge) {
+    dBadge.textContent = count;
+    dBadge.style.display = count > 0 ? "inline-block" : "none";
   }
 }
 
@@ -1073,6 +1078,10 @@ function setupNavigation() {
       
       const targetPane = document.getElementById(tabId);
       if (targetPane) targetPane.classList.add("active");
+      document.querySelectorAll('.menu-other-group').forEach(group => {
+        if (group.querySelector(`[data-tab="${tabId}"]`)) group.open = true;
+      });
+      updateMobileHeaderAction(tabId);
 
       if (pageTitle) {
         const textLabel = item.textContent.replace(/^[^\w\u3000-\u30FF\u4E00-\u9FFF]+/, '').trim();
@@ -1145,7 +1154,11 @@ function setupNavigation() {
   }
 
   safeOnClick("mobileNotifyBellBtn", () => {
-    document.querySelectorAll('[data-tab="tabNotifications"]').forEach(el => el.click());
+    if (document.getElementById("tabProfile").classList.contains("active")) {
+      openSettingsPage();
+    } else {
+      document.querySelector('[data-tab="tabNotifications"]')?.click();
+    }
   });
   safeOnClick("closeNotifyModalBtn", () => document.getElementById("notifyModal").classList.remove("show"));
 
@@ -1163,7 +1176,6 @@ function setupNavigation() {
     document.getElementById("claimAchievementModal").classList.add("show");
   });
 
-  safeOnClick("goToSettingsBtn", openSettingsPage);
   safeOnClick("sidebarSettingsLink", openSettingsPage);
   safeOnClick("drawerSettingsLink", openSettingsPage);
   safeOnClick("backFromSettingsBtn", () => {
@@ -1365,6 +1377,16 @@ function initLocalDisplaySettings() {
 function openMobileDrawer() {
   document.getElementById("mobileDrawer").classList.add("show");
   document.getElementById("drawerOverlay").classList.add("show");
+}
+function updateMobileHeaderAction(tabId) {
+  const button = document.getElementById("mobileNotifyBellBtn");
+  const icon = document.getElementById("mobileHeaderActionIcon");
+  if (!button || !icon) return;
+  const profile = tabId === "tabProfile";
+  button.title = profile ? "設定" : "通知";
+  button.setAttribute("aria-label", button.title);
+  icon.className = profile ? "fa-solid fa-gear" : "fa-regular fa-bell";
+  button.classList.toggle("header-action-settings", profile);
 }
 function closeMobileDrawer() {
   document.getElementById("mobileDrawer").classList.remove("show");
@@ -3931,7 +3953,6 @@ function updateUserUI() {
   const myAvatarBox = document.getElementById("myAvatarBox");
   const sidebarAvatarIcon = document.getElementById("sidebarAvatarIcon");
   const drawerSettingsLink = document.getElementById("drawerSettingsLink");
-  const goToSettingsBtn = document.getElementById("goToSettingsBtn");
   const adminRallyArea = document.getElementById("adminCreateRallyArea");
 
   if (currentUser) {
@@ -3951,7 +3972,6 @@ function updateUserUI() {
     safeOnClick("openFollowingBtn", () => openUserListModal("フォロー中", myFollowing));
     safeOnClick("openFollowersBtn", () => openUserListModal("フォロワー", myFollowers));
 
-    if (goToSettingsBtn) goToSettingsBtn.style.display = "inline-flex";
     if (drawerSettingsLink) drawerSettingsLink.style.display = "flex";
     if (adminRallyArea) adminRallyArea.style.display = currentUser.is_admin ? "block" : "none";
     const storyAdminBtn = document.getElementById("openCreateStoryModalBtn");
@@ -3969,7 +3989,6 @@ function updateUserUI() {
     if (profileBio) profileBio.textContent = "ログインするとすべての機能が利用できます";
     if (followingCount) followingCount.textContent = "0";
     if (followerCount) followerCount.textContent = "0";
-    if (goToSettingsBtn) goToSettingsBtn.style.display = "none";
     if (drawerSettingsLink) drawerSettingsLink.style.display = "flex";
     if (adminRallyArea) adminRallyArea.style.display = "none";
     if (myAvatarBox) myAvatarBox.innerHTML = `<i class="fa-solid fa-user"></i>`;
