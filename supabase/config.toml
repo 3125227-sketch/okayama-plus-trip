@@ -5,3 +5,7 @@ entrypoint = './functions/route-plan/index.js'
 [functions.translate]
 verify_jwt = true
 entrypoint = './functions/translate/index.js'
+
+[functions.translate-cloud]
+verify_jwt = true
+entrypoint = './functions/translate-cloud/index.js'
