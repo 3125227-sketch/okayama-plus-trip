@@ -13,6 +13,8 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
+  --app-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --app-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 }
 
 * {
@@ -270,6 +272,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
+  padding-top: var(--app-safe-top);
 }
 .mobile-header-top {
   height: 50px;
@@ -315,7 +318,7 @@ body {
   position: fixed; top: 0; left: -280px; width: 260px; height: 100vh;
   height: 100dvh;
   background: #ffffff; z-index: 1001; transition: left 0.2s ease-out;
-  padding: 20px 16px; display: flex; flex-direction: column;
+  padding: calc(20px + var(--app-safe-top)) 16px calc(20px + var(--app-safe-bottom)); display: flex; flex-direction: column;
   border-right: 1px solid var(--border-subtle);
 }
 .mobile-drawer.show { left: 0; }
@@ -334,7 +337,8 @@ body {
 }
 
 .mobile-bottom-nav {
-  position: fixed; bottom: 0; left: 0; width: 100%; height: 56px;
+  position: fixed; bottom: 0; left: 0; width: 100%; height: calc(56px + var(--app-safe-bottom));
+  padding-bottom: var(--app-safe-bottom);
   background: var(--bg-surface); border-top: 1px solid var(--border-subtle);
   display: flex; justify-content: space-around; align-items: center; z-index: 100;
 }
@@ -353,6 +357,7 @@ body {
   .mobile-header {
     border-bottom: none;
     background: transparent;
+    padding-top: 0;
   }
   .mobile-header-top {
     display: none !important;
@@ -363,7 +368,7 @@ body {
   }
 }
 @media (max-width: 899px) {
-  .app-main { padding: 16px; padding-bottom: 75px; }
+  .app-main { padding: 16px; padding-bottom: calc(75px + var(--app-safe-bottom)); }
 }
 
 /* ==========================================

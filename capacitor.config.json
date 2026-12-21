@@ -1,5 +1,12 @@
 {
   "appId": "jp.okatri.app",
   "appName": "OKATRI",
-  "webDir": "src"
+  "webDir": "src",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
 }
