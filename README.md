@@ -8,6 +8,8 @@
 
 設定の「表示」から日本語・英語・簡体字中国語を選べます。元データは変更せず、翻訳結果は端末に保存します。Android APKでは無料のML Kit端末内翻訳を使用します。対応するChromeではブラウザー内の翻訳を使用します。いずれも最初の利用時に言語データのダウンロードが必要な場合があります。端末内翻訳に対応しない環境では、共通の画面ラベルのみ辞書で切り替え、投稿・コメントなどは原文で表示します。翻訳用の有料APIは呼び出しません。
 
+Android APKの端末内翻訳は[Google 翻訳](https://translate.google.com/)を利用しています。自動翻訳の正確性は保証されないため、必要に応じて日本語の原文を確認してください。
+
 ## Android版APK
 
 [OKATRIのAndroid版APKをダウンロード](https://github.com/3125227-sketch/okayama-plus-trip/releases/download/apk-preview/OKATRI-preview.apk)
