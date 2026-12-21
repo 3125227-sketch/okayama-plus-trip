@@ -1354,6 +1354,12 @@ function initLocalDisplaySettings() {
   document.querySelectorAll(".settings-category").forEach(button => {
     button.addEventListener("click", () => showSettingsPanel(button.dataset.settingsPanel));
   });
+  window.matchMedia("(max-width: 700px)").addEventListener("change", () => {
+    const settings = document.getElementById("tabSettings");
+    if (!settings.classList.contains("active")) return;
+    const panel = settings.querySelector(".settings-category.active")?.dataset.settingsPanel;
+    if (panel) showSettingsPanel(panel, settings.classList.contains("settings-detail-open"));
+  });
 }
 
 function openMobileDrawer() {
