@@ -3744,3 +3744,99 @@ body.avatar-editor-open { overflow: hidden; }
     padding-bottom: 24px !important;
   }
 }
+
+/* Appearance preference */
+html.theme-dark {
+  --bg-page: #101116;
+  --bg-surface: #1c1e26;
+  --border-subtle: #343744;
+  --border-focus: #61677a;
+  --text-primary: #f5f6fa;
+  --text-secondary: #b2b7c5;
+  --text-muted: #8e95a7;
+  color-scheme: dark;
+}
+html.theme-dark body { background: var(--bg-page); color: var(--text-primary); }
+html.theme-dark :is(.mobile-header, .header-tabs-bar, .mobile-bottom-nav, .mobile-drawer, .desktop-sidebar, .modal-sheet, .clean-card-box, .news-section, .pickup-card, .travel-memory-card, .my-ticket-item-card, .user-search-card, .sidebar-user-card) {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+html.theme-dark :is(.news-item, .close-btn, .sidebar-item:hover, .sidebar-item.active, .drawer-item:hover, .btn-secondary) {
+  background: #2a2d38;
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+html.theme-dark :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), textarea, select) {
+  background: #292c37;
+  color: var(--text-primary);
+  border-color: #505462;
+}
+html.theme-dark :is(input, textarea)::placeholder { color: #a6aabd; }
+html.theme-dark #tabRoutes :is(.route-form-col > .clean-card-box, #routePlaceholder, #routeResultArea, .route-picked-panel, .route-picked-item, .timeline li) {
+  background: #1c1e26;
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+html.theme-dark :is(.world-summary, .pickup-refresh-btn, .new-spot-button, .catalog-search-results button, .spot-suggestions button) {
+  background: #242d35;
+  color: #c5f2eb;
+  border-color: #526d70;
+}
+
+/* The settings screen takes over the desktop workspace. */
+@media (min-width: 900px) {
+  body:has(#tabSettings.active) .desktop-sidebar { display: none; }
+  body:has(#tabSettings.active) .app-main { max-width: none; padding: 0; overflow: visible; }
+  body:has(#tabSettings.active) #tabSettings { min-height: 100dvh; border-radius: 0; padding: clamp(24px, 4vw, 56px); }
+  body:has(#tabSettings.active) #tabSettings :is(.account-settings-header, .settings-layout) { width: min(100%, 1220px); margin-left: auto; margin-right: auto; }
+}
+
+.settings-field-label { display: block; margin-bottom: 9px; font-size: 13px; font-weight: 700; }
+#tabSettings .settings-theme-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#tabSettings .settings-theme-choices button {
+  min-height: 54px;
+  padding: 10px;
+  border: 1px solid #4a4d58;
+  border-radius: 12px;
+  background: #303037;
+  color: #f5f5f7;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+#tabSettings .settings-theme-choices button i { margin-right: 7px; }
+#tabSettings .settings-theme-choices button[aria-pressed="true"] { border-color: var(--primary-accent); background: #5a2439; box-shadow: inset 0 0 0 1px var(--primary-accent); }
+#tabSettings .settings-theme-choices button:focus-visible { outline: 3px solid var(--primary-accent); outline-offset: 3px; }
+
+/* Light settings use the same palette as the rest of the app. */
+html:not(.theme-dark) #tabSettings { background: #f5f6fa; color: #182030; }
+html:not(.theme-dark) #tabSettings .account-settings-header .section-heading { color: #182030; }
+html:not(.theme-dark) #tabSettings .account-settings-header .section-desc { color: #667085; }
+html:not(.theme-dark) .settings-back-btn { background: #fff; color: #243044; border: 1px solid #e2e6ed; }
+html:not(.theme-dark) #tabSettings .settings-group-label { color: #667085; }
+html:not(.theme-dark) #tabSettings .settings-category { background: #fff; color: #202837; border-color: #e4e7ed; }
+html:not(.theme-dark) #tabSettings .settings-category:hover,
+html:not(.theme-dark) #tabSettings .settings-category.active { background: #fff0f5; color: #202837; border-color: #f6b5ce; }
+html:not(.theme-dark) #tabSettings .settings-profile-avatar { background: #e9edf2; }
+html:not(.theme-dark) #tabSettings .settings-profile-copy small,
+html:not(.theme-dark) #tabSettings .settings-chevron { color: #7b8494; }
+html:not(.theme-dark) #tabSettings .account-settings-card { background: #fff; color: #202837; border-color: #e4e7ed; }
+html:not(.theme-dark) #tabSettings .account-settings-card h3,
+html:not(.theme-dark) #tabSettings .form-group label,
+html:not(.theme-dark) #tabSettings .switch-row { color: #202837; }
+html:not(.theme-dark) #tabSettings .account-settings-card small,
+html:not(.theme-dark) #tabSettings .settings-extra-panel p,
+html:not(.theme-dark) #tabSettings .settings-local-note,
+html:not(.theme-dark) #tabSettings #settingsSaveStatus { color: #667085; }
+html:not(.theme-dark) #tabSettings .form-group input:not([type="file"]),
+html:not(.theme-dark) #tabSettings .form-group textarea,
+html:not(.theme-dark) #tabSettings #settingsLanguage { background: #fff; color: #202837; border-color: #cbd3df; }
+html:not(.theme-dark) #tabSettings #settingsUserId { background: #f3f5f8; }
+html:not(.theme-dark) #tabSettings .switch-row { border-color: #e5e8ef; }
+html:not(.theme-dark) #tabSettings .settings-theme-choices button { background: #fff; color: #202837; border-color: #d7dce6; }
+html:not(.theme-dark) #tabSettings .settings-theme-choices button[aria-pressed="true"] { background: #fff0f5; border-color: var(--primary-accent); }
+html:not(.theme-dark) #tabSettings .settings-logout-btn { background: #fff1f3; border-color: #ffcdd5; color: #c8224a; }
+@media (max-width: 700px) {
+  html:not(.theme-dark) body:has(#tabSettings.active) .app-main { background: #f5f6fa; }
+}

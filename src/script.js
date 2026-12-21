@@ -1324,6 +1324,18 @@ function showSettingsPanel(panel, openDetail = true) {
 function initLocalDisplaySettings() {
   const large = document.getElementById("settingsLargeText");
   const motion = document.getElementById("settingsReduceMotion");
+  const themeButtons = document.querySelectorAll("[data-theme-choice]");
+  const applyTheme = (theme) => {
+    const dark = theme === "dark";
+    document.documentElement.classList.toggle("theme-dark", dark);
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    themeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme)));
+    try { localStorage.setItem("okatri_theme", theme); } catch (error) { console.warn("外観設定を保存できませんでした", error); }
+  };
+  themeButtons.forEach(button => button.addEventListener("click", () => applyTheme(button.dataset.themeChoice)));
+  let storedTheme = "light";
+  try { storedTheme = localStorage.getItem("okatri_theme") || "light"; } catch (_) {}
+  applyTheme(storedTheme === "dark" ? "dark" : "light");
   try {
     large.checked = localStorage.getItem("okatri_large_text") === "true";
     motion.checked = localStorage.getItem("okatri_reduce_motion") === "true";
