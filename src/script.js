@@ -388,19 +388,34 @@ async function resolveCatalogSpotLocation(spot) {
     return spot;
   }
 }
+function syncPostLocationFields() {
+  const fields = document.getElementById("postManualLocationFields");
+  const area = document.getElementById("postArea");
+  const address = document.getElementById("postAddress");
+  const badge = document.getElementById("newSpotAddressRequired");
+  if (!fields || !area || !address) return;
+  fields.hidden = !registeringNewSpot;
+  area.required = registeringNewSpot;
+  address.required = registeringNewSpot;
+  if (badge) badge.hidden = !registeringNewSpot;
+}
 function setupTouristSpotSuggestions() {
   const input = document.getElementById("postTitle");
   const list = document.getElementById("postSpotSuggestions");
   const newButton = document.getElementById("registerNewSpotBtn");
   if (!input || !list) return;
+  syncPostLocationFields();
   input.addEventListener("input", () => {
     selectedTouristSpot = null;
     window.OkCamera.clearSelectedSpot();
-    registeringNewSpot = false;
-    document.getElementById("newSpotAddressRequired").hidden = true;
     list.replaceChildren();
     const matches = normalizeSpotName(input.value).length >= 2 ? touristSpotCandidates(input.value) : [];
-    newButton.hidden = !input.value.trim() || matches.some(spot => normalizeSpotName(spot.name) === normalizeSpotName(input.value));
+    registeringNewSpot = normalizeSpotName(input.value).length >= 2 && matches.length === 0;
+    syncPostLocationFields();
+    newButton.hidden = !input.value.trim() || registeringNewSpot || matches.some(spot => normalizeSpotName(spot.name) === normalizeSpotName(input.value));
+    document.getElementById("spotCatalogHint").textContent = registeringNewSpot
+      ? "候補が見つかりませんでした。新しい観光地のエリアと詳しい住所を入力してください。"
+      : "候補から観光地を選んでください。見つからない場合は新しい観光地として登録できます。";
     matches.forEach(spot => {
       const button = document.createElement("button");
       button.type = "button";
@@ -408,6 +423,7 @@ function setupTouristSpotSuggestions() {
       button.addEventListener("click", async () => {
         selectedTouristSpot = spot;
         registeringNewSpot = false;
+        syncPostLocationFields();
         input.value = spot.name;
         list.replaceChildren();
         newButton.hidden = true;
@@ -428,10 +444,9 @@ function setupTouristSpotSuggestions() {
   newButton.addEventListener("click", () => {
     selectedTouristSpot = null;
     registeringNewSpot = true;
+    syncPostLocationFields();
     list.replaceChildren();
     newButton.hidden = true;
-    document.getElementById("newSpotAddressRequired").hidden = false;
-    document.getElementById("postAddress").required = true;
     document.getElementById("spotCatalogHint").textContent = "新しい観光地として投稿します。エリアと詳しい住所を入力してください。投稿後、ほかの人にも候補として表示されます。";
     document.getElementById("postArea").focus();
   });
@@ -4105,6 +4120,7 @@ function setupEventListeners() {
             renderImagePreviews(currentUploadedImagesBase64);
             const pModal = document.getElementById("postModal");
             if (pModal) pModal.classList.add("show");
+            document.getElementById("postForm").scrollTop = 0;
             window.OkCamera.requestNearby();
           }
         });
@@ -5146,8 +5162,7 @@ function setupEventListeners() {
         updateMapMarkers();
 
         postF.reset();
-        document.getElementById("postAddress").required = false;
-        document.getElementById("newSpotAddressRequired").hidden = true;
+        syncPostLocationFields();
         document.getElementById("spotCatalogHint").textContent = "観光地の候補から選べます。見つからない場合は「新しい観光地として登録」を選んでください。";
         document.getElementById("imagePreviewBox").innerHTML = "";
         currentUploadedBase64 = "";

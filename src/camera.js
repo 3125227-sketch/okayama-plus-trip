@@ -91,7 +91,7 @@
     });
     const unique = new Set();
     const nearby = candidates.map(spot => ({ ...spot, distance: calculateDistance(lat, lng, Number(spot.lat), Number(spot.lng)) }))
-      .filter(spot => Number.isFinite(spot.distance) && spot.distance <= 8000)
+      .filter(spot => Number.isFinite(spot.distance) && spot.distance <= 300)
       .sort((a, b) => a.distance - b.distance)
       .filter(spot => { const key = `${normalizeSpotName(spot.name)}:${Number(spot.lat).toFixed(3)}:${Number(spot.lng).toFixed(3)}`; if (unique.has(key)) return false; unique.add(key); return true; })
       .slice(0, 8);
@@ -103,6 +103,7 @@
         selectedSpot = spot;
         selectedTouristSpot = spot;
         registeringNewSpot = false;
+        window.syncPostLocationFields?.();
         el("postTitle").value = spot.name;
         el("postSpotSuggestions").replaceChildren();
         el("registerNewSpotBtn").hidden = true;
@@ -120,9 +121,12 @@
       };
       box.append(button);
     });
-    el("okCameraGeoStatus").textContent = nearby.length ? "場所を選ぶと投稿に反映" : "近くの候補はありません";
+    el("postNearbySpots").hidden = nearby.length === 0;
+    el("okCameraGeoStatus").textContent = nearby.length ? "場所を選ぶと投稿に反映" : "";
   }
   function requestNearby() {
+    el("postNearbySpots").hidden = true;
+    el("okCameraSpots").replaceChildren();
     const geo = appGeolocation();
     if (!geo) { el("okCameraGeoStatus").textContent = "位置情報を利用できません"; return; }
     geo.getCurrentPosition(position => {
@@ -309,6 +313,7 @@
       if (editingIndex < 0 && selectedSpot) {
         selectedTouristSpot = selectedSpot;
         registeringNewSpot = false;
+        window.syncPostLocationFields?.();
         el("postTitle").value = selectedSpot.name;
         el("postSpotSuggestions").replaceChildren();
         el("registerNewSpotBtn").hidden = true;
@@ -324,6 +329,7 @@
       document.body.style.overflow = previousOverflow;
       overlayActive = false;
       el("postModal").classList.add("show");
+      el("postForm").scrollTop = 0;
       if (editingIndex < 0) requestNearby();
     } catch (error) {
       console.warn("写真の編集に失敗しました", error);

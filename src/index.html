@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=post-flow-dark-fix2">
+  <link rel="stylesheet" href="style.css?v=post-top-nearby300">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -711,19 +711,18 @@
   <div class="ok-editor-body"><div class="ok-editor-preview"><canvas id="okEditorCanvas" role="img" aria-label="写真の仕上がりプレビュー"></canvas></div>
   <div class="ok-editor-tools"><div class="ok-editor-tabs" role="tablist" aria-label="写真の編集方法"><button type="button" class="active" data-editor-tab="filters" role="tab" aria-selected="true">フィルター</button><button type="button" data-editor-tab="adjust" role="tab" aria-selected="false">調整</button><button type="button" data-editor-tab="card" role="tab" aria-selected="false">旅カード</button></div>
   <div class="ok-editor-section" data-editor-panel="filters"><div class="ok-filter-list" id="okFilterList"></div></div>
-  <div class="ok-editor-section" data-editor-panel="adjust" hidden><label>明るさ <input id="okEditBrightness" type="range" min="60" max="150" value="100"></label><label>コントラスト <input id="okEditContrast" type="range" min="70" max="140" value="100"></label><label>鮮やかさ <input id="okEditSaturation" type="range" min="0" max="180" value="100"></label><button type="button" id="okEditorReset" class="ok-editor-reset">調整をリセット</button></div>
+  <div class="ok-editor-section" data-editor-panel="adjust" hidden><label><span>明るさ</span><input id="okEditBrightness" type="range" min="60" max="150" value="100"></label><label><span>コントラスト</span><input id="okEditContrast" type="range" min="70" max="140" value="100"></label><label><span>鮮やかさ</span><input id="okEditSaturation" type="range" min="0" max="180" value="100"></label><button type="button" id="okEditorReset" class="ok-editor-reset">調整をリセット</button></div>
   <div class="ok-editor-section" data-editor-panel="card" hidden><div class="ok-card-list"><button type="button" data-ok-card="none" class="active">なし</button><button type="button" data-ok-card="postcard">ポストカード</button><button type="button" data-ok-card="stamp">旅のスタンプ</button></div><p id="okEditorSpotLabel">スポットを選ぶとカードに名前が入ります</p></div></div></div>
 </div>
 
 <!-- 新規投稿モーダル -->
-<div class="modal-backdrop" id="postModal">
+<div class="modal-backdrop" id="postModal" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
   <div class="modal-sheet post-form-sheet">
     <div class="modal-header">
-      <div><span class="post-form-eyebrow">NEW POST</span><h2>旅のひとこまを投稿</h2></div>
+      <div><h2 id="postModalTitle">スポットを投稿</h2></div>
       <button class="close-btn" id="closePostModalBtn" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="postForm">
-      <p class="post-form-intro">写真と場所を選んで、見つけた魅力を残そう。</p>
       <section class="post-form-section post-photo-section" aria-labelledby="postPhotoHeading">
         <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-regular fa-image"></i></span><div><span class="post-form-step">01 / PHOTO</span><h3 id="postPhotoHeading">写真を選ぶ</h3></div></div>
        <div class="form-group">
@@ -747,24 +746,24 @@
         <div id="geoStatus" class="geo-status-text">位置情報を取得済みです</div>
       </div>
 
-      <div class="post-nearby" id="postNearbySpots">
-        <div class="post-nearby-heading"><span><i class="fa-solid fa-location-dot"></i> 近くのスポット候補</span><small id="okCameraGeoStatus">現在地を確認しています…</small></div>
+      <div class="post-nearby" id="postNearbySpots" hidden>
+        <div class="post-nearby-heading"><span><i class="fa-solid fa-location-dot"></i> 近くのスポット候補（300m以内）</span><small id="okCameraGeoStatus"></small></div>
         <div class="ok-camera-spots" id="okCameraSpots"></div>
       </div>
 
-      <div class="form-row-2col">
-        <div class="form-group">
+      <div class="form-group">
           <label>スポット名 <span class="required-badge">必須</span></label>
           <input type="text" id="postTitle" required placeholder="例: 岡山後楽園">
           <div id="postSpotSuggestions" class="spot-suggestions" role="listbox"></div>
           <small id="spotCatalogHint">観光地の候補から選べます。見つからない場合は「新しい観光地として登録」を選んでください。</small>
           <small>候補データ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors（ODbL）</a></small>
           <button type="button" id="registerNewSpotBtn" class="new-spot-button" hidden>＋ 新しい観光地として登録</button>
-        </div>
+      </div>
+      <div id="postManualLocationFields" class="post-manual-location" hidden>
         <div class="form-group">
           <label>エリア <span class="required-badge">必須</span></label>
           <!-- 新規投稿（id="postArea"）と 編集（id="editPostArea"）の両方をこの選択肢に変更 -->
-<select id="postArea" required>
+<select id="postArea">
   <option value="" disabled selected>選択してください</option>
   <optgroup label="岡山市">
     <option value="岡山市北区">岡山市北区</option>
@@ -804,6 +803,10 @@
   </optgroup>
 </select>
         </div>
+        <div class="form-group">
+          <label for="postAddress">所在地 <span id="newSpotAddressRequired" class="required-badge">必須</span></label>
+          <input type="text" id="postAddress" placeholder="例: 岡山県岡山市北区後楽園1-5">
+        </div>
       </div>
 
       <div class="form-group">
@@ -814,10 +817,6 @@
             <option value="night">夜向け (18:00〜2:59)</option>
           </select>
         </div>
-      <div class="form-group">
-        <label for="postAddress">所在地 <span id="newSpotAddressRequired" class="required-badge" hidden>新規登録時は必須</span></label>
-        <input type="text" id="postAddress" placeholder="例: 岡山県岡山市北区後楽園1-5">
-      </div>
       </section>
 
       <section class="post-form-section" aria-labelledby="postStoryHeading">
@@ -1647,8 +1646,8 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="camera.js?v=post-flow-dark-fix2"></script>
-<script src="script.js?v=post-flow-dark-fix2"></script>
+<script src="camera.js?v=post-top-nearby300"></script>
+<script src="script.js?v=post-top-nearby300"></script>
 <script src="i18n.js?v=on-device"></script>
 </body>
 </html>

@@ -4034,3 +4034,47 @@ html.theme-dark #tabRoutes .chip:not(.active) { background: #2a2d38; color: var(
 html.theme-dark #tabRoutes .mode-tab:not(.active) { color: var(--text-secondary); }
 html.theme-dark #tabRoutes #routePlaceholder > div:not(:first-child) { color: var(--text-secondary) !important; }
 html.theme-dark #tabRoutes #routePlaceholder > div:nth-child(2) { color: var(--text-primary) !important; }
+
+/* Keep every adjustment control aligned, regardless of label length. */
+#okPhotoEditor [data-editor-panel="adjust"] label { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; margin: 17px 0; }
+#okPhotoEditor [data-editor-panel="adjust"] label span { white-space: nowrap; }
+#okPhotoEditor [data-editor-panel="adjust"] input[type="range"] { display: block; width: 100%; min-width: 0; margin: 0; }
+
+/* The final posting step uses the camera/editor's full-screen dark treatment. */
+#postModal { align-items: center; justify-content: flex-start; background: #05060ade; }
+#postModal .post-form-sheet {
+  --bg-page: #0c0d11;
+  --bg-surface: #171920;
+  --border-subtle: #ffffff20;
+  --border-focus: #ffffff55;
+  --text-primary: #f8f9fc;
+  --text-secondary: #b7bdc9;
+  --text-muted: #9199aa;
+  display: flex; flex-direction: column; width: min(100%, 700px); height: 100dvh; max-height: 100dvh;
+  margin: 0; padding: 0; border: 1px solid #ffffff20; border-top: 0; border-radius: 0 0 22px 22px;
+  background: #0c0d11; color: var(--text-primary); color-scheme: dark; box-shadow: 0 24px 70px #0009;
+}
+#postModal .post-form-sheet .modal-header { flex: 0 0 auto; min-height: calc(64px + var(--app-safe-top)); padding: calc(12px + var(--app-safe-top)) 20px 12px; border-color: #ffffff19; background: #0c0d11; justify-content: center; }
+#postModal .post-form-sheet .modal-header h2 { color: #fff; font-size: 16px; font-weight: 750; letter-spacing: 0; }
+#postModal .post-form-sheet .modal-header .close-btn { position: absolute; top: calc(13px + var(--app-safe-top)); left: 16px; width: 38px; height: 38px; border: 0; background: #ffffff15; color: #fff; }
+#postModal .post-form-sheet form { display: flex; flex-direction: column; flex: 1; min-height: 0; max-height: none; overflow-y: auto; padding: 18px 18px calc(18px + var(--app-safe-bottom)); scrollbar-color: #555b68 transparent; }
+#postModal .post-form-section { background: #171920; border-color: #ffffff20; box-shadow: none; }
+#postModal .post-form-section-icon { background: #422637; color: #ff5d94; }
+#postModal .post-form-section-heading h3, #postModal .post-form-section .form-group label { color: #f8f9fc; }
+#postModal .post-form-step { color: #ff5d94; }
+#postModal .post-form-section :is(input:not([type="file"]),select,textarea) { background: #232630; border-color: #ffffff24; color: #f8f9fc; }
+#postModal .post-form-section :is(input,textarea)::placeholder { color: #979faf; }
+#postModal .post-photo-actions button { background: #232630 !important; color: #f8f9fc; border-color: #ffffff42 !important; }
+#postModal .post-nearby { background: #232630; border-color: #ffffff20; }
+#postModal .ok-camera-spots button { background: #171920; color: #f8f9fc; border-color: #ffffff25; }
+#postModal .ok-camera-spots button.selected { background: #ef2367; color: #fff; border-color: #ef2367; }
+#postModal .post-form-sheet .form-actions { bottom: 0; margin-top: auto; border-color: #ffffff19; background: #0c0d11; }
+#postModal .post-form-sheet .form-actions #cancelPostBtn { background: #242630; border-color: #ffffff26; color: #f8f9fc; }
+#postModal .post-form-sheet .form-actions #submitBtn { background: #ef2367; color: #fff; border-color: #ef2367; }
+#postModal .post-manual-location { padding-top: 4px; }
+#postModal .post-manual-location[hidden], #postModal .post-nearby[hidden] { display: none !important; }
+@media (max-width: 700px) {
+  #postModal .post-form-sheet { width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  #postModal .post-form-sheet .modal-header { padding: calc(12px + var(--app-safe-top)) 20px 12px; }
+  #postModal .post-form-sheet form { max-height: none; padding-left: 12px; padding-right: 12px; }
+}
