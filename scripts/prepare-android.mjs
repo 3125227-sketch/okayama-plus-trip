@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const path = 'android/app/src/main/AndroidManifest.xml';
 let manifest = readFileSync(path, 'utf8');
 const permissions = [
+  'android.permission.CAMERA',
   'android.permission.ACCESS_COARSE_LOCATION',
   'android.permission.ACCESS_FINE_LOCATION'
 ];

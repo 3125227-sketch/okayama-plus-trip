@@ -3923,15 +3923,9 @@ function fetchBackgroundLocation() {
 // ====================================================
 // ★ 1枚カメラ撮影 ＆ 複数枚アルバム選択の分岐処理
 // ====================================================
-// 「＋」ボタン用：カメラを直接起動（1枚）
+// 「＋」ボタン用：OKATRIカメラを開く
 function handleOpenPostAction() {
-  isFromLiveCamera = true; // ★ カメラ撮影フラグをON
-  fetchBackgroundLocation(); // カメラの時だけGPSを取得
-  const cameraInput = document.getElementById("postCameraInput");
-  if (cameraInput) {
-    cameraInput.value = "";
-    cameraInput.click();
-  }
+  window.OkCamera.open();
 }
 
 // ホームのボタン用：アルバムを開く（最大4枚）
@@ -3986,7 +3980,12 @@ function renderImagePreviews(b64Array) {
   const prevBox = document.getElementById("imagePreviewBox");
   if (!prevBox) return;
   prevBox.innerHTML = "";
-  b64Array.forEach(b64 => {
+  b64Array.forEach((b64, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "post-photo-edit-button";
+    button.title = "この写真を編集";
+    button.setAttribute("aria-label", `${index + 1}枚目の写真を編集`);
     const img = document.createElement("img");
     img.src = b64;
     img.style.width = "70px";
@@ -3994,7 +3993,11 @@ function renderImagePreviews(b64Array) {
     img.style.objectFit = "cover";
     img.style.borderRadius = "var(--radius-md)";
     img.style.border = "1px solid var(--border-subtle)";
-    prevBox.appendChild(img);
+    const icon = document.createElement("span");
+    icon.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i>';
+    button.append(img, icon);
+    button.onclick = () => window.OkCamera.editExisting(index);
+    prevBox.appendChild(button);
   });
 }
 
@@ -4057,7 +4060,8 @@ function updateUserUI() {
 }
 
 function setupEventListeners() {
-  // プラスボタンは今まで通り「カメラ直接起動（1枚）」
+  window.OkCamera.setup();
+  // プラスボタンからアプリ内のカメラ画面を開く
   safeOnClick("sidebarPostBtn", handleOpenPostAction);
   safeOnClick("mobileCenterPostBtn", handleOpenPostAction);
 
@@ -4066,10 +4070,7 @@ function setupEventListeners() {
 
   // モーダル内の再選択ボタン
   safeOnClick("modalRetakeCameraBtn", () => {
-    isFromLiveCamera = true;
-    fetchBackgroundLocation(); // カメラを撮り直す時はGPSを取得
-    const cIn = document.getElementById("postCameraInput");
-    if (cIn) cIn.click();
+    window.OkCamera.open();
   });
   safeOnClick("modalPickMultiBtn", () => {
     isFromLiveCamera = false; // アルバムを選び直す時はGPSをOFF
@@ -4092,11 +4093,8 @@ function setupEventListeners() {
       if (slotSelect) slotSelect.value = getInitialTimeSlot();
 
       processImageFile(file, (b64) => {
-        currentUploadedImagesBase64 = [b64];
-        currentUploadedBase64 = b64;
-        renderImagePreviews(currentUploadedImagesBase64);
-        const pModal = document.getElementById("postModal");
-        if (pModal) pModal.classList.add("show");
+        isFromLiveCamera = true;
+        window.OkCamera.openEditor(b64);
       });
     });
   }
