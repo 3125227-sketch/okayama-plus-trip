@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=camera-focus-editor">
+  <link rel="stylesheet" href="style.css?v=post-flow-dark-fix">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -140,7 +140,6 @@
           <div class="hero-tag">OKAYAMA "PLUS TRIP"</div>
           <h1 class="welcome-text">もっと気軽に、もっと楽しく、もっと岡山へ。</h1>
           <p class="hero-sub">地元のリアルな声を届けるオープンコミュニティ</p>
-          <button class="btn-primary mobile-top-post-btn" id="topPostBtn"><i class="fa-solid fa-images"></i> アルバムから投稿</button>
         </div>
 
         <!-- ★ 追加: 昼版（3:00-17:59）/ 夜版（18:00-2:59）切り替えバー -->
@@ -720,23 +719,29 @@
 <div class="modal-backdrop" id="postModal">
   <div class="modal-sheet post-form-sheet">
     <div class="modal-header">
-      <h2>スポットを投稿</h2>
-      <button class="close-btn" id="closePostModalBtn"><i class="fa-solid fa-xmark"></i></button>
+      <div><span class="post-form-eyebrow">NEW POST</span><h2>旅のひとこまを投稿</h2></div>
+      <button class="close-btn" id="closePostModalBtn" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="postForm">
+      <p class="post-form-intro">写真と場所を選んで、見つけた魅力を残そう。</p>
+      <section class="post-form-section post-photo-section" aria-labelledby="postPhotoHeading">
+        <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-regular fa-image"></i></span><div><span class="post-form-step">01 / PHOTO</span><h3 id="postPhotoHeading">写真を選ぶ</h3></div></div>
        <div class="form-group">
-        <label id="postImgLabel">写真</label>
+        <label id="postImgLabel">最大4枚まで追加できます</label>
         <!-- アルバムから複数枚選択用（最大4枚） -->
         <input type="file" id="postMultiImageInput" accept="image/*" multiple style="display:none;">
 
         <!-- モーダル内でも選び直せるボタン -->
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <button type="button" class="btn-secondary" id="modalRetakeCameraBtn" style="flex:1; font-size:11px;"><i class="fa-solid fa-camera"></i> カメラで撮影</button>
-          <button type="button" class="btn-secondary" id="modalPickMultiBtn" style="flex:1; font-size:11px;"><i class="fa-solid fa-images"></i> アルバムから選択</button>
+        <div class="post-photo-actions">
+          <button type="button" class="btn-secondary" id="modalRetakeCameraBtn"><i class="fa-solid fa-camera"></i> 撮影する</button>
+          <button type="button" class="btn-secondary" id="modalPickMultiBtn"><i class="fa-solid fa-images"></i> 写真を追加</button>
         </div>
-        <div id="imagePreviewBox" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;"></div>
+        <div id="imagePreviewBox" class="post-photo-preview"></div>
       </div>
+      </section>
 
+      <section class="post-form-section" aria-labelledby="postPlaceHeading">
+      <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-solid fa-location-dot"></i></span><div><span class="post-form-step">02 / PLACE</span><h3 id="postPlaceHeading">訪れた場所</h3></div></div>
       <div class="form-group">
         <button type="button" class="btn-secondary" id="getGeoBtn" style="width:100%;"><i class="fa-solid fa-location-crosshairs"></i> 現在地から再取得</button>
         <div id="geoStatus" class="geo-status-text">位置情報を取得済みです</div>
@@ -809,11 +814,14 @@
             <option value="night">夜向け (18:00〜2:59)</option>
           </select>
         </div>
-      
       <div class="form-group">
         <label for="postAddress">所在地 <span id="newSpotAddressRequired" class="required-badge" hidden>新規登録時は必須</span></label>
         <input type="text" id="postAddress" placeholder="例: 岡山県岡山市北区後楽園1-5">
       </div>
+      </section>
+
+      <section class="post-form-section" aria-labelledby="postStoryHeading">
+      <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-solid fa-pen"></i></span><div><span class="post-form-step">03 / STORY</span><h3 id="postStoryHeading">旅のメモ</h3></div></div>
 
       <div class="form-group">
         <label>関連リンク (URL)</label>
@@ -824,6 +832,7 @@
         <label>説明・コメント</label>
         <textarea id="postDescription" rows="3" placeholder="スポットの見どころや感想（文中に #カフェ　#岡山 などのタグも自由に入力できます）"></textarea>
       </div>
+      </section>
 
       <div class="form-actions">
         <button type="button" class="btn-secondary" id="cancelPostBtn">キャンセル</button>
@@ -1638,8 +1647,8 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="camera.js?v=camera-focus-editor"></script>
-<script src="script.js?v=camera-focus-editor"></script>
+<script src="camera.js?v=post-flow-dark-fix"></script>
+<script src="script.js?v=post-flow-dark-fix"></script>
 <script src="i18n.js?v=on-device"></script>
 </body>
 </html>

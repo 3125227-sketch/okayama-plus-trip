@@ -4068,7 +4068,6 @@ function setupEventListeners() {
   safeOnClick("mobileCenterPostBtn", handleOpenPostAction);
 
   // ホームのボタンは「アルバムから複数枚選択」
-  safeOnClick("topPostBtn", handleOpenMultiPostAction);
 
   // モーダル内の再選択ボタン
   safeOnClick("modalRetakeCameraBtn", () => {
