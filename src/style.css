@@ -4027,3 +4027,10 @@ html.theme-dark :is(.world-private-note,.map-mode-tabs,.achievement-item,.checkb
 html.theme-dark :is(.map-mode-tab.active,.achievement-item:hover,.auth-tab.active) { background: #2a2d38; color: var(--text-primary); border-color: var(--border-subtle); }
 html.theme-dark :is(.profile-avatar-box,.badge-slot-empty) { background: #2a2d38; color: var(--text-secondary); }
 html.theme-dark :is(.detail-nav-title,.comment-author,.news-title,.achievement-title,.world-summary h3) { color: var(--text-primary); }
+html.theme-dark #tabRoutes .checkbox-container { background: #242833; border-color: var(--border-subtle); }
+html.theme-dark #tabRoutes .checkbox-item { color: var(--text-primary); border-color: var(--border-subtle); }
+html.theme-dark #tabRoutes .checkbox-item:hover { background: #313744; }
+html.theme-dark #tabRoutes .chip:not(.active) { background: #2a2d38; color: var(--text-primary); border-color: var(--border-subtle); }
+html.theme-dark #tabRoutes .mode-tab:not(.active) { color: var(--text-secondary); }
+html.theme-dark #tabRoutes #routePlaceholder > div:not(:first-child) { color: var(--text-secondary) !important; }
+html.theme-dark #tabRoutes #routePlaceholder > div:nth-child(2) { color: var(--text-primary) !important; }
