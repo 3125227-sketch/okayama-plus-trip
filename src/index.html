@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=camera-redesign">
+  <link rel="stylesheet" href="style.css?v=camera-focus-editor">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -703,21 +703,22 @@
 <!-- OKATRI専用カメラと写真編集 -->
 <div class="ok-camera" id="okCamera" role="dialog" aria-modal="true" aria-label="撮影" hidden>
   <input type="file" id="okCameraAlbumInput" accept="image/*" hidden>
-  <div class="ok-camera-view"><video id="okCameraVideo" autoplay playsinline muted></video><p class="ok-camera-error" id="okCameraError" hidden></p></div>
-  <div class="ok-camera-top"><button type="button" id="okCameraClose" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button><button type="button" id="okCameraFlip" aria-label="前後カメラを切り替える"><i class="fa-solid fa-camera-rotate"></i></button></div>
-  <div class="ok-camera-bottom"><button type="button" id="okCameraAlbum" class="ok-camera-side" aria-label="アルバムから選ぶ"><i class="fa-regular fa-images"></i><span>アルバム</span></button><button type="button" id="okCameraShutter" class="ok-camera-shutter" aria-label="撮影"><span></span></button><button type="button" id="okCameraSkip" class="ok-camera-side" aria-label="標準カメラを使う"><i class="fa-solid fa-camera"></i><span>標準カメラ</span></button></div>
+  <div class="ok-camera-view" id="okCameraView"><video id="okCameraVideo" autoplay playsinline muted></video><span class="ok-camera-focus-ring" id="okCameraFocusRing" aria-hidden="true"></span><div class="ok-camera-screen-flash" id="okCameraScreenFlash" aria-hidden="true"></div><p class="ok-camera-error" id="okCameraError" hidden></p></div>
+  <div class="ok-camera-top"><button type="button" id="okCameraClose" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button><div class="ok-camera-top-actions"><button type="button" id="okCameraFlash" aria-label="フラッシュをオンにする" aria-pressed="false" disabled><i class="fa-solid fa-bolt"></i></button><button type="button" id="okCameraFlip" aria-label="前後カメラを切り替える"><i class="fa-solid fa-camera-rotate"></i></button></div></div>
+  <div class="ok-camera-bottom"><button type="button" id="okCameraAlbum" class="ok-camera-side" aria-label="アルバムから選ぶ"><i class="fa-regular fa-images"></i><span>アルバム</span></button><button type="button" id="okCameraShutter" class="ok-camera-shutter" aria-label="撮影"><span></span></button><span class="ok-camera-bottom-spacer" aria-hidden="true"></span></div>
 </div>
 <div class="ok-photo-editor" id="okPhotoEditor" role="dialog" aria-modal="true" aria-label="写真を編集" hidden>
-  <header class="ok-editor-header"><button type="button" id="okEditorBack" aria-label="戻る"><i class="fa-solid fa-arrow-left"></i></button><strong>旅の写真を仕上げる</strong><button type="button" id="okEditorDone">次へ <i class="fa-solid fa-arrow-right"></i></button></header>
+  <header class="ok-editor-header"><button type="button" id="okEditorBack" aria-label="戻る"><i class="fa-solid fa-arrow-left"></i></button><strong>写真を編集</strong><button type="button" id="okEditorDone">次へ <i class="fa-solid fa-arrow-right"></i></button></header>
   <div class="ok-editor-body"><div class="ok-editor-preview"><canvas id="okEditorCanvas" role="img" aria-label="写真の仕上がりプレビュー"></canvas></div>
-  <div class="ok-editor-tools"><div class="ok-editor-section"><h3>フィルター</h3><div class="ok-filter-list" id="okFilterList"></div></div>
-  <div class="ok-editor-section"><h3>写真調整</h3><label>明るさ <input id="okEditBrightness" type="range" min="60" max="150" value="100"></label><label>コントラスト <input id="okEditContrast" type="range" min="70" max="140" value="100"></label><label>鮮やかさ <input id="okEditSaturation" type="range" min="0" max="180" value="100"></label><button type="button" id="okEditorReset" class="ok-editor-reset">調整をリセット</button></div>
-  <div class="ok-editor-section"><h3>旅カード</h3><div class="ok-card-list"><button type="button" data-ok-card="none" class="active">なし</button><button type="button" data-ok-card="postcard">ポストカード</button><button type="button" data-ok-card="stamp">旅のスタンプ</button></div><p id="okEditorSpotLabel">スポットを選ぶとカードに名前が入ります</p></div></div></div>
+  <div class="ok-editor-tools"><div class="ok-editor-tabs" role="tablist" aria-label="写真の編集方法"><button type="button" class="active" data-editor-tab="filters" role="tab" aria-selected="true">フィルター</button><button type="button" data-editor-tab="adjust" role="tab" aria-selected="false">調整</button><button type="button" data-editor-tab="card" role="tab" aria-selected="false">旅カード</button></div>
+  <div class="ok-editor-section" data-editor-panel="filters"><div class="ok-filter-list" id="okFilterList"></div></div>
+  <div class="ok-editor-section" data-editor-panel="adjust" hidden><label>明るさ <input id="okEditBrightness" type="range" min="60" max="150" value="100"></label><label>コントラスト <input id="okEditContrast" type="range" min="70" max="140" value="100"></label><label>鮮やかさ <input id="okEditSaturation" type="range" min="0" max="180" value="100"></label><button type="button" id="okEditorReset" class="ok-editor-reset">調整をリセット</button></div>
+  <div class="ok-editor-section" data-editor-panel="card" hidden><div class="ok-card-list"><button type="button" data-ok-card="none" class="active">なし</button><button type="button" data-ok-card="postcard">ポストカード</button><button type="button" data-ok-card="stamp">旅のスタンプ</button></div><p id="okEditorSpotLabel">スポットを選ぶとカードに名前が入ります</p></div></div></div>
 </div>
 
 <!-- 新規投稿モーダル -->
 <div class="modal-backdrop" id="postModal">
-  <div class="modal-sheet">
+  <div class="modal-sheet post-form-sheet">
     <div class="modal-header">
       <h2>スポットを投稿</h2>
       <button class="close-btn" id="closePostModalBtn"><i class="fa-solid fa-xmark"></i></button>
@@ -725,8 +726,6 @@
     <form id="postForm">
        <div class="form-group">
         <label id="postImgLabel">写真</label>
-        <!-- カメラ直接起動用（1枚） -->
-        <input type="file" id="postCameraInput" accept="image/*" capture="environment" style="display:none;">
         <!-- アルバムから複数枚選択用（最大4枚） -->
         <input type="file" id="postMultiImageInput" accept="image/*" multiple style="display:none;">
 
@@ -1165,7 +1164,7 @@
 
 <!-- ★ ここに追加: 投稿編集モーダル -->
 <div class="modal-backdrop" id="editPostModal">
-  <div class="modal-sheet">
+  <div class="modal-sheet post-form-sheet">
     <div class="modal-header">
       <h2>投稿を編集</h2>
       <button class="close-btn" id="closeEditPostModalBtn"><i class="fa-solid fa-xmark"></i></button>
@@ -1639,8 +1638,8 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="camera.js?v=camera-redesign"></script>
-<script src="script.js?v=camera-redesign"></script>
+<script src="camera.js?v=camera-focus-editor"></script>
+<script src="script.js?v=camera-focus-editor"></script>
 <script src="i18n.js?v=on-device"></script>
 </body>
 </html>

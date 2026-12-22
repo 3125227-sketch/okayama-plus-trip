@@ -4084,24 +4084,7 @@ function setupEventListeners() {
     if (mIn) mIn.click();
   });
 
-  // ① カメラ撮影完了時のイベント（1枚）
-  const cameraInput = document.getElementById("postCameraInput");
-  if (cameraInput) {
-    cameraInput.addEventListener("change", function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const slotSelect = document.getElementById("postTimeSlot");
-      if (slotSelect) slotSelect.value = getInitialTimeSlot();
-
-      processImageFile(file, (b64) => {
-        isFromLiveCamera = true;
-        window.OkCamera.openEditor(b64);
-      });
-    });
-  }
-
-  // ② アルバム複数枚選択時のイベント（最大4枚）
+  // アルバム複数枚選択時のイベント（最大4枚）
   const multiInput = document.getElementById("postMultiImageInput");
   if (multiInput) {
     multiInput.addEventListener("change", function(e) {

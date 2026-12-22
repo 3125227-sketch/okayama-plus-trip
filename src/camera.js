@@ -24,13 +24,31 @@
   let previousOverflow = "";
   let overlayActive = false;
   let cameraRequest = 0;
+  let flashOn = false;
+  let capturing = false;
   const el = id => document.getElementById(id);
+
+  function cameraTrack() { return stream?.getVideoTracks()[0] || null; }
+  function cameraCapabilities() {
+    try { return cameraTrack()?.getCapabilities?.() || {}; } catch (_) { return {}; }
+  }
+  function updateFlashButton() {
+    const button = el("okCameraFlash");
+    const available = facing === "user" || cameraCapabilities().torch === true;
+    button.disabled = !stream || !available;
+    if (!available) flashOn = false;
+    button.setAttribute("aria-pressed", String(flashOn));
+    button.setAttribute("aria-label", !available ? "このカメラはフラッシュ非対応" : flashOn ? "フラッシュをオフにする" : "フラッシュをオンにする");
+    button.title = button.getAttribute("aria-label");
+    button.innerHTML = `<i class="fa-solid fa-bolt" aria-hidden="true"></i>`;
+  }
 
   function stopStream() {
     stream?.getTracks().forEach(track => track.stop());
     stream = null;
     const video = el("okCameraVideo");
     if (video) video.srcObject = null;
+    updateFlashButton();
   }
   function closeCamera() {
     cameraRequest++;
@@ -44,7 +62,7 @@
     const errorMessage = el("okCameraError");
     errorMessage.hidden = true;
     if (!navigator.mediaDevices?.getUserMedia) {
-      errorMessage.textContent = "この端末ではアプリ内カメラを開けません。下の標準カメラをお試しください。";
+      errorMessage.textContent = "カメラを開けません。端末のカメラ設定を確認するか、アルバムから選んでください。";
       errorMessage.hidden = false;
       return;
     }
@@ -56,10 +74,11 @@
       video.srcObject = stream;
       el("okCamera").querySelector(".ok-camera-view").classList.toggle("mirror", facing === "user");
       await video.play();
+      updateFlashButton();
     } catch (error) {
       console.warn("アプリ内カメラを開けませんでした", error);
       stopStream();
-      errorMessage.textContent = "カメラを開けません。下の標準カメラをお試しください。";
+      errorMessage.textContent = "カメラを開けません。端末のカメラ設定を確認するか、アルバムから選んでください。";
       errorMessage.hidden = false;
     }
   }
@@ -128,9 +147,21 @@
     el("okCameraSpots").replaceChildren();
     startStream();
   }
-  function capture() {
+  async function capture() {
     const video = el("okCameraVideo");
-    if (!stream || !video.videoWidth) { el("okCameraError").textContent = "カメラを開けません。下の標準カメラをお試しください。"; el("okCameraError").hidden = false; return; }
+    if (capturing) return;
+    if (!stream || !video.videoWidth) { el("okCameraError").textContent = "カメラを開けません。アルバムから選んでください。"; el("okCameraError").hidden = false; return; }
+    capturing = true;
+    const track = cameraTrack();
+    const useTorch = flashOn && facing !== "user" && cameraCapabilities().torch === true;
+    try {
+      if (useTorch) {
+        await track.applyConstraints({ advanced: [{ torch: true }] });
+        await new Promise(resolve => setTimeout(resolve, 180));
+      } else if (flashOn && facing === "user") {
+        el("okCameraScreenFlash").classList.add("active");
+        await new Promise(resolve => setTimeout(resolve, 160));
+      }
     const canvas = document.createElement("canvas");
     const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
     canvas.width = Math.round(video.videoWidth * scale);
@@ -140,10 +171,53 @@
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     isFromLiveCamera = true;
     openEditor(canvas.toDataURL("image/webp", .85));
+    } catch (error) {
+      console.warn("フラッシュ撮影に失敗しました", error);
+      el("okCameraError").textContent = "撮影できませんでした。フラッシュをオフにしてお試しください。";
+      el("okCameraError").hidden = false;
+    } finally {
+      if (useTorch && track?.readyState === "live") track.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {});
+      el("okCameraScreenFlash").classList.remove("active");
+      capturing = false;
+    }
+  }
+  async function focusAt(event) {
+    if (!stream || !el("okCameraVideo").videoWidth) return;
+    const view = el("okCameraView");
+    const rect = view.getBoundingClientRect();
+    const px = event.clientX - rect.left, py = event.clientY - rect.top;
+    const ring = el("okCameraFocusRing");
+    ring.style.left = `${px}px`; ring.style.top = `${py}px`;
+    ring.classList.remove("active");
+    void ring.offsetWidth;
+    ring.classList.add("active");
+    const caps = cameraCapabilities();
+    const video = el("okCameraVideo");
+    const scale = Math.max(rect.width / video.videoWidth, rect.height / video.videoHeight);
+    const cropX = (video.videoWidth * scale - rect.width) / 2;
+    const cropY = (video.videoHeight * scale - rect.height) / 2;
+    let x = Math.max(0, Math.min(video.videoWidth, (px + cropX) / scale));
+    const y = Math.max(0, Math.min(video.videoHeight, (py + cropY) / scale));
+    if (facing === "user") x = video.videoWidth - x;
+    const options = {};
+    if (caps.pointsOfInterest) options.pointsOfInterest = [{ x: Math.round(x), y: Math.round(y) }];
+    if (Array.isArray(caps.focusMode) && caps.focusMode.includes("single-shot")) options.focusMode = "single-shot";
+    else if (Array.isArray(caps.focusMode) && caps.focusMode.includes("continuous")) options.focusMode = "continuous";
+    if (Object.keys(options).length) {
+      try { await cameraTrack().applyConstraints({ advanced: [options] }); } catch (error) { console.warn("ピント指定に対応していません", error); }
+    }
   }
   function filterCss() {
     const preset = filters.find(item => item[0] === selectedFilter)?.[2] || "";
     return `${preset} brightness(${Number(el("okEditBrightness").value) / 100}) contrast(${Number(el("okEditContrast").value) / 100}) saturate(${Number(el("okEditSaturation").value) / 100})`.trim();
+  }
+  function showEditorTab(name) {
+    el("okPhotoEditor").querySelectorAll("[data-editor-tab]").forEach(button => {
+      const active = button.dataset.editorTab === name;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+    el("okPhotoEditor").querySelectorAll("[data-editor-panel]").forEach(panel => { panel.hidden = panel.dataset.editorPanel !== name; });
   }
   function updatePreview() {
     if (previewSource?.complete && previewSource.naturalWidth) {
@@ -176,6 +250,7 @@
     el("okFilterList").querySelectorAll("button").forEach(button => button.classList.toggle("active", button.dataset.filter === selectedFilter));
     el("okFilterList").querySelectorAll(".ok-filter-thumb").forEach(thumb => { thumb.style.backgroundImage = `url(${source})`; });
     el("okPhotoEditor").querySelectorAll("[data-ok-card]").forEach(button => button.classList.toggle("active", button.dataset.okCard === selectedCard));
+    showEditorTab("filters");
     updatePreview();
   }
   function renderCard(ctx, width, height) {
@@ -260,6 +335,7 @@
   }
   function setup() {
     const list = el("okFilterList");
+    el("okPhotoEditor").querySelectorAll("[data-editor-tab]").forEach(button => button.onclick = () => showEditorTab(button.dataset.editorTab));
     filters.forEach(([id, name, effect]) => {
       const button = document.createElement("button");
       button.type = "button"; button.dataset.filter = id;
@@ -286,9 +362,10 @@
       updatePreview();
     };
     el("okCameraClose").onclick = closeCamera;
-    el("okCameraFlip").onclick = () => { facing = facing === "environment" ? "user" : "environment"; startStream(); };
+    el("okCameraFlip").onclick = () => { flashOn = false; facing = facing === "environment" ? "user" : "environment"; startStream(); };
+    el("okCameraFlash").onclick = () => { if (el("okCameraFlash").disabled) return; flashOn = !flashOn; updateFlashButton(); };
+    el("okCameraView").onclick = focusAt;
     el("okCameraShutter").onclick = capture;
-    el("okCameraSkip").onclick = () => { el("postCameraInput").value = ""; el("postCameraInput").click(); };
     el("okCameraAlbum").onclick = () => { el("okCameraAlbumInput").value = ""; el("okCameraAlbumInput").click(); };
     el("okCameraAlbumInput").onchange = event => {
       const file = event.target.files?.[0];
