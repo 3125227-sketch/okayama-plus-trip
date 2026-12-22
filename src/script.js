@@ -395,6 +395,7 @@ function setupTouristSpotSuggestions() {
   if (!input || !list) return;
   input.addEventListener("input", () => {
     selectedTouristSpot = null;
+    window.OkCamera.clearSelectedSpot();
     registeringNewSpot = false;
     document.getElementById("newSpotAddressRequired").hidden = true;
     list.replaceChildren();
@@ -3869,6 +3870,7 @@ function fetchBackgroundLocation() {
   appGeolocation().getCurrentPosition(async (pos) => {
     currentLatitude = pos.coords.latitude;
     currentLongitude = pos.coords.longitude;
+    window.OkCamera.renderNearby(currentLatitude, currentLongitude);
     if (status) status.textContent = `位置情報取得済み (${currentLatitude.toFixed(4)}, ${currentLongitude.toFixed(4)})`;
 
     try {
@@ -4121,6 +4123,7 @@ function setupEventListeners() {
             renderImagePreviews(currentUploadedImagesBase64);
             const pModal = document.getElementById("postModal");
             if (pModal) pModal.classList.add("show");
+            window.OkCamera.requestNearby();
           }
         });
       });

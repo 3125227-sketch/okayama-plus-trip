@@ -3856,32 +3856,31 @@ html:not(.theme-dark) #tabSettings .settings-logout-btn { background: #fff1f3; b
 .ok-camera[hidden], .ok-photo-editor[hidden] { display: none !important; }
 .ok-camera, .ok-photo-editor { position: fixed; inset: 0; z-index: 50000; background: #11131b; color: #fff; display: flex; flex-direction: column; font-family: Inter, "Zen Kaku Gothic New", sans-serif; }
 .ok-camera button, .ok-photo-editor button { cursor: pointer; }
-.ok-camera-top, .ok-editor-header { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px; min-height: calc(58px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0; }
-.ok-camera-top strong, .ok-editor-header strong { text-align: center; font-size: 17px; letter-spacing: .08em; }
-.ok-camera-top strong span { color: #fb5b8c; }
-.ok-camera-top button, .ok-editor-header button { width: 40px; height: 40px; color: #fff; background: #ffffff18; border: 1px solid #ffffff28; border-radius: 13px; }
-.ok-camera-view { position: relative; flex: 1; min-height: 150px; margin: 8px 12px; overflow: hidden; border-radius: 25px; background: #202530; box-shadow: inset 0 0 0 1px #ffffff20; }
+.ok-camera { isolation: isolate; background: #08090d; }
+.ok-camera-view { position: absolute; inset: 0; overflow: hidden; background: #0f1118; }
 .ok-camera-view video { width: 100%; height: 100%; object-fit: cover; }
 .ok-camera-view.mirror video { transform: scaleX(-1); }
-.ok-camera-focus { position: absolute; inset: 12%; pointer-events: none; }
-.ok-camera-focus span { position: absolute; width: 28px; height: 28px; border-color: #ffffffa8; border-style: solid; }
-.ok-camera-focus span:nth-child(1) { top: 0; left: 0; border-width: 2px 0 0 2px; border-radius: 8px 0 0 0; }
-.ok-camera-focus span:nth-child(2) { top: 0; right: 0; border-width: 2px 2px 0 0; border-radius: 0 8px 0 0; }
-.ok-camera-focus span:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-radius: 0 0 0 8px; }
-.ok-camera-focus span:nth-child(4) { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-radius: 0 0 8px 0; }
-.ok-camera-caption { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 12px; text-shadow: 0 1px 7px #000; }
-.ok-camera-nearby { padding: 8px 16px 0; }
-.ok-camera-nearby-title { display: flex; align-items: center; gap: 6px; color: #fff; font-size: 13px; font-weight: 700; }
-.ok-camera-nearby-title i { color: #fb5b8c; }
-.ok-camera-nearby-title small { margin-left: auto; color: #aeb5c4; font-size: 11px; font-weight: 400; }
-.ok-camera-spots { display: flex; gap: 8px; overflow-x: auto; padding: 9px 0; scrollbar-width: none; }
-.ok-camera-spots button { flex: 0 0 auto; max-width: 200px; border: 1px solid #ffffff36; border-radius: 999px; padding: 8px 12px; background: #ffffff12; color: #fff; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ok-camera-spots button.selected { background: #ef2367; border-color: #ef2367; }
-.ok-camera-bottom { display: grid; grid-template-columns: 1fr 80px 1fr; align-items: center; justify-items: center; min-height: calc(104px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.ok-camera-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 82px; height: 60px; border: 0; border-radius: 16px; background: #ffffff18; color: #fff; font-size: 20px; }
-.ok-camera-side span { font-size: 10px; }
-.ok-camera-shutter { display: grid; place-items: center; width: 72px; height: 72px; border: 3px solid #fff; border-radius: 50%; background: transparent; }
-.ok-camera-shutter span { display: block; width: 58px; height: 58px; background: #ef2367; border-radius: 50%; }
+.ok-camera-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0005, transparent 20%, transparent 62%, #000b); pointer-events: none; }
+.ok-camera-error { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(80%, 300px); padding: 16px; border-radius: 14px; background: #17191fd9; color: #fff; text-align: center; font-size: 13px; line-height: 1.6; }
+.ok-camera-error[hidden] { display: none; }
+.ok-camera-top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 0; }
+.ok-camera-top button { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff26; border-radius: 50%; background: #13151b75; color: #fff; font-size: 18px; backdrop-filter: blur(12px); }
+.ok-camera-bottom { position: absolute; z-index: 2; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: 1fr 88px 1fr; align-items: center; justify-items: center; gap: 16px; min-height: calc(122px + env(safe-area-inset-bottom, 0px)); padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.ok-camera-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 76px; min-height: 64px; border: 0; background: transparent; color: #fff; font-size: 23px; text-shadow: 0 1px 5px #000a; }
+.ok-camera-side span { font-size: 10px; font-weight: 600; }
+.ok-camera-shutter { display: grid; place-items: center; width: 80px; height: 80px; border: 4px solid #fff; border-radius: 50%; background: #0002; box-shadow: 0 2px 14px #0007; }
+.ok-camera-shutter span { display: block; width: 62px; height: 62px; border-radius: 50%; background: #fff; transition: transform .13s ease; }
+.ok-camera-shutter:active span { transform: scale(.86); }
+.post-nearby { margin: 4px 0 16px; padding: 13px 14px 8px; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-surface); }
+.post-nearby-heading { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; color: var(--text-primary); font-size: 12px; font-weight: 700; }
+.post-nearby-heading i { color: var(--primary-accent); margin-right: 4px; }
+.post-nearby-heading small { color: var(--text-muted); font-size: 11px; font-weight: 400; }
+.ok-camera-spots { display: flex; gap: 8px; overflow-x: auto; padding: 11px 0 4px; scrollbar-width: none; }
+.ok-camera-spots button { flex: 0 0 auto; max-width: 200px; border: 1px solid var(--border-subtle); border-radius: 999px; padding: 8px 12px; background: var(--bg-page); color: var(--text-primary); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ok-camera-spots button.selected { background: var(--primary-accent); border-color: var(--primary-accent); color: #fff; }
+.ok-editor-header { display: grid; grid-template-columns: 44px 1fr 74px; align-items: center; gap: 8px; min-height: calc(58px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0; }
+.ok-editor-header strong { text-align: center; font-size: 17px; letter-spacing: .08em; }
+.ok-editor-header button { width: 40px; height: 40px; color: #fff; background: #ffffff18; border: 1px solid #ffffff28; border-radius: 13px; }
 .ok-editor-header { grid-template-columns: 44px 1fr 74px; }
 .ok-editor-header button:last-child { width: auto; padding: 0 10px; background: #ef2367; border-color: #ef2367; font-weight: 700; white-space: nowrap; }
 .ok-editor-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -3902,6 +3901,7 @@ html:not(.theme-dark) #tabSettings .settings-logout-btn { background: #fff1f3; b
 .ok-editor-section p { color: #aeb5c4; font-size: 11px; }
 @media (min-width: 800px) {
   .ok-camera, .ok-photo-editor { inset: 3vh auto; left: 50%; width: min(92vw, 900px); height: 94vh; border-radius: 24px; transform: translateX(-50%); box-shadow: 0 0 0 100vmax #07080cc9, 0 20px 65px #0008; overflow: hidden; }
+  .ok-camera { width: min(92vw, 480px); }
   .ok-editor-body { flex-direction: row; }
   .ok-editor-preview { flex: 1; min-width: 0; }
   .ok-editor-tools { width: 310px; max-height: none; padding-top: 16px; }

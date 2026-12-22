@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=okatri-camera">
+  <link rel="stylesheet" href="style.css?v=camera-redesign">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -701,12 +701,11 @@
 </div>
 
 <!-- OKATRI専用カメラと写真編集 -->
-<div class="ok-camera" id="okCamera" role="dialog" aria-modal="true" aria-label="OKATRIカメラ" hidden>
+<div class="ok-camera" id="okCamera" role="dialog" aria-modal="true" aria-label="撮影" hidden>
   <input type="file" id="okCameraAlbumInput" accept="image/*" hidden>
-  <div class="ok-camera-top"><button type="button" id="okCameraClose" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button><strong>OKATRI <span>CAMERA</span></strong><button type="button" id="okCameraFlip" aria-label="前後カメラを切り替える"><i class="fa-solid fa-camera-rotate"></i></button></div>
-  <div class="ok-camera-view"><video id="okCameraVideo" autoplay playsinline muted></video><div class="ok-camera-focus"><span></span><span></span><span></span><span></span></div><div class="ok-camera-caption"><span>旅の一瞬を、岡山の思い出に。</span></div></div>
-  <div class="ok-camera-nearby"><div class="ok-camera-nearby-title"><i class="fa-solid fa-location-dot"></i> 近くのスポット <small id="okCameraGeoStatus">位置を確認しています…</small></div><div class="ok-camera-spots" id="okCameraSpots"></div></div>
-  <div class="ok-camera-bottom"><button type="button" id="okCameraAlbum" class="ok-camera-side" aria-label="アルバムから選ぶ"><i class="fa-regular fa-images"></i><span>アルバム</span></button><button type="button" id="okCameraShutter" class="ok-camera-shutter" aria-label="撮影"><span></span></button><button type="button" id="okCameraSkip" class="ok-camera-side" aria-label="標準カメラを使う"><i class="fa-solid fa-mobile-screen-button"></i><span>標準カメラ</span></button></div>
+  <div class="ok-camera-view"><video id="okCameraVideo" autoplay playsinline muted></video><p class="ok-camera-error" id="okCameraError" hidden></p></div>
+  <div class="ok-camera-top"><button type="button" id="okCameraClose" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button><button type="button" id="okCameraFlip" aria-label="前後カメラを切り替える"><i class="fa-solid fa-camera-rotate"></i></button></div>
+  <div class="ok-camera-bottom"><button type="button" id="okCameraAlbum" class="ok-camera-side" aria-label="アルバムから選ぶ"><i class="fa-regular fa-images"></i><span>アルバム</span></button><button type="button" id="okCameraShutter" class="ok-camera-shutter" aria-label="撮影"><span></span></button><button type="button" id="okCameraSkip" class="ok-camera-side" aria-label="標準カメラを使う"><i class="fa-solid fa-camera"></i><span>標準カメラ</span></button></div>
 </div>
 <div class="ok-photo-editor" id="okPhotoEditor" role="dialog" aria-modal="true" aria-label="写真を編集" hidden>
   <header class="ok-editor-header"><button type="button" id="okEditorBack" aria-label="戻る"><i class="fa-solid fa-arrow-left"></i></button><strong>旅の写真を仕上げる</strong><button type="button" id="okEditorDone">次へ <i class="fa-solid fa-arrow-right"></i></button></header>
@@ -742,6 +741,11 @@
       <div class="form-group">
         <button type="button" class="btn-secondary" id="getGeoBtn" style="width:100%;"><i class="fa-solid fa-location-crosshairs"></i> 現在地から再取得</button>
         <div id="geoStatus" class="geo-status-text">位置情報を取得済みです</div>
+      </div>
+
+      <div class="post-nearby" id="postNearbySpots">
+        <div class="post-nearby-heading"><span><i class="fa-solid fa-location-dot"></i> 近くのスポット候補</span><small id="okCameraGeoStatus">現在地を確認しています…</small></div>
+        <div class="ok-camera-spots" id="okCameraSpots"></div>
       </div>
 
       <div class="form-row-2col">
@@ -1635,8 +1639,8 @@
     </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="camera.js?v=okatri-camera"></script>
-<script src="script.js?v=okatri-camera"></script>
+<script src="camera.js?v=camera-redesign"></script>
+<script src="script.js?v=camera-redesign"></script>
 <script src="i18n.js?v=on-device"></script>
 </body>
 </html>

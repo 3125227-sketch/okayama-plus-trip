@@ -41,9 +41,11 @@
   async function startStream() {
     const request = ++cameraRequest;
     stopStream();
-    const status = el("okCameraGeoStatus");
+    const errorMessage = el("okCameraError");
+    errorMessage.hidden = true;
     if (!navigator.mediaDevices?.getUserMedia) {
-      status.textContent = "標準カメラをご利用ください";
+      errorMessage.textContent = "この端末ではアプリ内カメラを開けません。下の標準カメラをお試しください。";
+      errorMessage.hidden = false;
       return;
     }
     try {
@@ -56,7 +58,9 @@
       await video.play();
     } catch (error) {
       console.warn("アプリ内カメラを開けませんでした", error);
-      status.textContent = "カメラを開けません。右下の標準カメラをお試しください";
+      stopStream();
+      errorMessage.textContent = "カメラを開けません。下の標準カメラをお試しください。";
+      errorMessage.hidden = false;
     }
   }
   function renderNearby(lat, lng) {
@@ -76,10 +80,24 @@
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = `${spot.name} · ${spot.distance < 1000 ? `${Math.round(spot.distance)}m` : `${(spot.distance / 1000).toFixed(1)}km`}`;
-      button.onclick = () => {
+      button.onclick = async () => {
         selectedSpot = spot;
+        selectedTouristSpot = spot;
+        registeringNewSpot = false;
+        el("postTitle").value = spot.name;
+        el("postSpotSuggestions").replaceChildren();
+        el("registerNewSpotBtn").hidden = true;
+        el("spotCatalogHint").textContent = "所在地を確認しています…";
         box.querySelectorAll("button").forEach(item => item.classList.remove("selected"));
         button.classList.add("selected");
+        const resolved = await resolveCatalogSpotLocation(spot);
+        if (selectedTouristSpot !== spot) return;
+        selectedTouristSpot = resolved;
+        selectedSpot = resolved;
+        el("postArea").value = resolved.area || "";
+        el("postAddress").value = resolved.address || "";
+        el("postAddress").required = false;
+        el("spotCatalogHint").textContent = resolved.area ? "近くのスポットを設定しました。" : "スポットのエリアを選んでください。";
       };
       box.append(button);
     });
@@ -93,7 +111,7 @@
       currentLongitude = position.coords.longitude;
       const formStatus = el("geoStatus");
       if (formStatus) formStatus.textContent = "撮影位置を取得しました。スポット候補を選んでください。";
-      if (!el("okCamera").hidden) renderNearby(currentLatitude, currentLongitude);
+      renderNearby(currentLatitude, currentLongitude);
     }, () => {
       el("okCameraGeoStatus").textContent = "位置情報を許可すると候補を表示します";
       const formStatus = el("geoStatus");
@@ -108,12 +126,11 @@
     document.body.style.overflow = "hidden";
     el("okCameraGeoStatus").textContent = "位置を確認しています…";
     el("okCameraSpots").replaceChildren();
-    requestNearby();
     startStream();
   }
   function capture() {
     const video = el("okCameraVideo");
-    if (!stream || !video.videoWidth) { el("okCameraGeoStatus").textContent = "右下の標準カメラをお試しください"; return; }
+    if (!stream || !video.videoWidth) { el("okCameraError").textContent = "カメラを開けません。下の標準カメラをお試しください。"; el("okCameraError").hidden = false; return; }
     const canvas = document.createElement("canvas");
     const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
     canvas.width = Math.round(video.videoWidth * scale);
@@ -232,6 +249,7 @@
       document.body.style.overflow = previousOverflow;
       overlayActive = false;
       el("postModal").classList.add("show");
+      if (editingIndex < 0) requestNearby();
     } catch (error) {
       console.warn("写真の編集に失敗しました", error);
       alert("写真を仕上げられませんでした。もう一度お試しください。");
@@ -292,5 +310,9 @@
     selectedSpot = selectedTouristSpot;
     openEditor(currentUploadedImagesBase64[index], index);
   }
-  window.OkCamera = { open, openEditor, editExisting, setup, close: closeCamera };
+  function clearSelectedSpot() {
+    selectedSpot = null;
+    el("okCameraSpots").querySelectorAll("button").forEach(button => button.classList.remove("selected"));
+  }
+  window.OkCamera = { open, openEditor, editExisting, renderNearby, requestNearby, clearSelectedSpot, setup, close: closeCamera };
 })();
