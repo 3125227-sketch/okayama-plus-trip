@@ -2738,41 +2738,27 @@ body.avatar-editor-open { overflow: hidden; }
   color: var(--text-secondary);
   font-weight: 500;
 }
-/* ==========================================
-   スタンプラリー専用マップピン ＆ チェックイン
-========================================== */
-.custom-stamp-marker {
-  background: transparent;
-  border: none;
-}
-.stamp-pin {
-  width: 34px;
-  height: 34px;
+/* 通常マップと My World 共通の、ズームに合わせて縮むピン */
+.okatri-map-marker { background: transparent; border: 0; }
+.okatri-map-pin {
+  width: var(--pin-size);
+  height: var(--pin-size);
   border-radius: 50% 50% 50% 0;
-  background: linear-gradient(135deg, #f59e0b, #d97706); /* ★ 目立つゴールド・オレンジ */
-  transform: rotate(-45deg);
+  border: max(1px, calc(var(--pin-size) * .065)) solid #fff;
+  background: #ed2367;
+  box-shadow: 0 2px 7px #18233355;
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  box-shadow: 0 4px 10px rgba(217, 119, 6, 0.45);
-  border: 2px solid #ffffff;
-  cursor: pointer;
-  transition: transform 0.15s ease;
+  transform: rotate(-45deg);
+  box-sizing: border-box;
 }
-.stamp-pin:hover {
-  transform: rotate(-45deg) scale(1.15);
-}
-.stamp-pin i {
-  transform: rotate(45deg);
-  font-size: 14px;
-}
-
-/* スタンプ獲得済みのピン（爽やかなグリーン） */
-.stamp-pin.cleared {
-  background: linear-gradient(135deg, #10b981, #059669);
-  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.45);
-}
+.okatri-map-pin i { transform: rotate(45deg); font-size: calc(var(--pin-size) * .39); }
+.okatri-map-pin.compact i { display: none; }
+.okatri-map-pin.pickup { background: #7b61b5; }
+.okatri-map-pin.stamp { background: #e79b19; }
+.okatri-map-pin.cleared, .okatri-map-pin.visited { background: #0f9d8c; }
 /* ==========================================
    【OKATRI物語】フルスクリーンノベル＆ミッションUI
 ========================================== */

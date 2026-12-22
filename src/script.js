@@ -1542,6 +1542,36 @@ function initOkayamaMap() {
   if (!el || mapInstance) return;
   mapInstance = L.map("okayamaMap").setView([34.6618, 133.9350], 9);
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapInstance);
+  mapInstance.on("zoomend", () => refreshMapPinSizes(mapInstance, mapMarkers));
+}
+
+function mapPinSize(zoom) {
+  if (zoom <= 7) return 15;
+  if (zoom <= 9) return 21;
+  if (zoom <= 11) return 26;
+  return 32;
+}
+
+function createMapPinIcon(kind, zoom) {
+  const size = mapPinSize(zoom);
+  const glyph = kind === "pickup" ? "fa-star" : kind === "stamp" ? "fa-stamp" : kind === "cleared" ? "fa-check" : kind === "visited" ? "fa-check" : "fa-camera";
+  return L.divIcon({
+    className: "okatri-map-marker",
+    html: `<span class="okatri-map-pin ${kind} ${size <= 15 ? "compact" : ""}" style="--pin-size:${size}px"><i class="fa-solid ${glyph}" aria-hidden="true"></i></span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size],
+    popupAnchor: [0, -size]
+  });
+}
+
+function createMapPinMarker(map, lat, lng, kind, layer = map) {
+  const marker = L.marker([lat, lng], { icon: createMapPinIcon(kind, map.getZoom()) }).addTo(layer);
+  marker._okatriPinKind = kind;
+  return marker;
+}
+
+function refreshMapPinSizes(map, markers) {
+  markers.forEach(marker => marker.setIcon(createMapPinIcon(marker._okatriPinKind, map.getZoom())));
 }
 
 function isPreciseAddress(address) {
@@ -1609,14 +1639,7 @@ function updateMapMarkers(filterQuery = "") {
         if (targetRallySpot) {
           // スタンプラリー対象スポットの場合：ゴールド（済ならグリーン）の専用ピンを作成
           const isCleared = userStamps.includes(targetRallySpot.id);
-          const stampIcon = L.divIcon({
-            className: 'custom-stamp-marker',
-            html: `<div class="stamp-pin ${isCleared ? 'cleared' : ''}" title="スタンプラリー対象スポット"><i class="fa-solid fa-stamp"></i></div>`,
-            iconSize: [34, 34],
-            iconAnchor: [17, 34],
-            popupAnchor: [0, -32]
-          });
-          marker = L.marker([lat, lng], { icon: stampIcon }).addTo(mapInstance);
+          marker = createMapPinMarker(mapInstance, lat, lng, isCleared ? "cleared" : "stamp");
 
           // ポップアップ内にチェックインボタンまたは獲得済みバッジを配置
           if (isCleared) {
@@ -1630,8 +1653,7 @@ function updateMapMarkers(filterQuery = "") {
             `;
           }
         } else {
-          // 通常スポットの場合（標準の青ピン）
-          marker = L.marker([lat, lng]).addTo(mapInstance);
+          marker = createMapPinMarker(mapInstance, lat, lng, "spot");
         }
 
         const mainImg = (p.images && p.images[0]) || p.image_url || 'https://via.placeholder.com/140x80?text=OKATRI';
@@ -1671,7 +1693,7 @@ function updateMapMarkers(filterQuery = "") {
         (existing._okatriPickupIds ||= []).push(String(pk.id));
         return;
       }
-      const marker = L.marker([lat, lng]).addTo(mapInstance);
+      const marker = createMapPinMarker(mapInstance, lat, lng, "pickup");
       marker.bindPopup(`<b>🌟 ${pk.title}</b><br><span style="color:var(--brand-rose); font-size:11px;">@${pk.area}</span><br><span style="font-size:11px; color:#475569;">${pk.desc || ''}</span>`);
       marker._okatriPickupIds = [String(pk.id)];
       marker._okatriSpotKey = key;
@@ -2655,11 +2677,29 @@ function openDiaryCalendar() {
 function renderMyWorldMap() {
   const posts = myDiaryPosts().filter(p => p.lat && p.lng); const target = document.getElementById("myWorldMap");
   if (!target) return;
-  if (!myWorldMapInstance) { myWorldMapInstance = L.map("myWorldMap").setView([34.6618,133.9350], 9); L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution:"© OpenStreetMap" }).addTo(myWorldMapInstance); myWorldMarkersLayer = L.layerGroup().addTo(myWorldMapInstance); }
+  if (!myWorldMapInstance) {
+    myWorldMapInstance = L.map("myWorldMap").setView([34.6618,133.9350], 9);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution:"© OpenStreetMap" }).addTo(myWorldMapInstance);
+    myWorldMarkersLayer = L.layerGroup().addTo(myWorldMapInstance);
+    myWorldMapInstance.on("zoomend", () => refreshMapPinSizes(myWorldMapInstance, myWorldMarkersLayer.getLayers()));
+  }
   myWorldMarkersLayer.clearLayers();
-  posts.forEach(post => L.circleMarker([post.lat,post.lng], {radius:8, color:"#0f766e", fillColor:"#5eead4", fillOpacity:1}).addTo(myWorldMarkersLayer).bindPopup(`<b>${post.title}</b><br>@${post.area}`));
-  if (posts.length) myWorldMapInstance.fitBounds(posts.map(p => [p.lat,p.lng]), {padding:[30,30], maxZoom:12});
-  document.getElementById("myWorldStats").textContent = `${posts.length} places`;
+  const places = [];
+  posts.forEach(post => {
+    const lat = Number(post.lat), lng = Number(post.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    const key = canonicalSpotName(post.title, lat, lng);
+    let place = places.find(item => item.key === key && Math.abs(item.lat - lat) < 0.005 && Math.abs(item.lng - lng) < 0.005);
+    if (!place) { place = { key, lat, lng, posts: [] }; places.push(place); }
+    place.posts.push(post);
+  });
+  places.forEach(place => {
+    const post = place.posts[0];
+    createMapPinMarker(myWorldMapInstance, place.lat, place.lng, "visited", myWorldMarkersLayer)
+      .bindPopup(`<b>${post.title}</b><br>@${post.area}${place.posts.length > 1 ? `<br>${place.posts.length}件の投稿` : ""}`);
+  });
+  if (places.length) myWorldMapInstance.fitBounds(places.map(p => [p.lat,p.lng]), {padding:[30,30], maxZoom:12});
+  document.getElementById("myWorldStats").textContent = `${places.length} places`;
   const areas = Object.entries(posts.reduce((a,p) => ((a[p.area] = (a[p.area] || 0) + 1),a),{})).sort((a,b)=>b[1]-a[1]);
   document.getElementById("myWorldRanking").innerHTML = areas.length ? `<h3>よく訪れたエリア</h3>${areas.slice(0,5).map(([area,count],i)=>`<div><b>${i+1}</b><span>${area}</span><strong>${count}</strong></div>`).join("")}` : '<div class="empty-state">旅の記録が増えると、ここに自分だけの地図ができます。</div>';
   setTimeout(() => myWorldMapInstance.invalidateSize(), 150);
