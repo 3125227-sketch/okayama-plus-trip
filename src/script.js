@@ -455,15 +455,19 @@ let currentLatitude = 34.6618;
 let currentLongitude = 133.9350;
 let routeFilterMode = "all";
 let routeSelectedSpotIds = [];
-let currentSortMode = "newest";
+let currentSortMode = "popular";
 let currentProfileTab = "posts";
 let currentModalUserIds = [];
 let currentDmTargetUserId = null;
 let currentReplyingCommentId = null;
 
 // ページネーション管理
-let currentPostPage = 0;
 const POSTS_PER_PAGE = 20;
+const INITIAL_FEED_POOL_SIZE = 60;
+let nextPostOffset = 0;
+let visibleFeedCount = POSTS_PER_PAGE;
+let availableFeedCount = 0;
+const recommendationNoise = new Map();
 let hasMorePosts = true;
 let isLoadingPosts = false;
 
@@ -611,34 +615,39 @@ async function fetchPostsPaged(reset = false) {
   isLoadingPosts = true;
 
   if (reset) {
-    currentPostPage = 0;
+    nextPostOffset = 0;
+    visibleFeedCount = POSTS_PER_PAGE;
     postsData = [];
     hasMorePosts = true;
+    recommendationNoise.clear();
   }
 
-  const from = currentPostPage * POSTS_PER_PAGE;
-  const to = from + POSTS_PER_PAGE - 1;
+  const limit = reset ? INITIAL_FEED_POOL_SIZE : POSTS_PER_PAGE;
+  try {
+    if (db) {
+      const { data, error } = await db
+        .from("posts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .range(nextPostOffset, nextPostOffset + limit - 1);
 
-  if (db) {
-    const { data, error } = await db
-      .from("posts")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .range(from, to);
-
-    if (!error && data) {
-      if (data.length < POSTS_PER_PAGE) hasMorePosts = false;
+      if (error) throw error;
+      if (data.length < limit) hasMorePosts = false;
       postsData = [...postsData, ...data];
-      currentPostPage++;
+      nextPostOffset += data.length;
       applySortAndRender();
       updateMapMarkers();
       if (pickupUserLocation) renderPickups();
+    } else {
+      hasMorePosts = false;
+      applySortAndRender();
     }
-  } else {
-    hasMorePosts = false;
-    applySortAndRender();
+  } catch (error) {
+    console.warn("投稿の読み込みに失敗しました:", error);
+    if (reset) document.getElementById("spotGrid").innerHTML = '<div class="empty-state">投稿を読み込めませんでした。ページを再読み込みしてください。</div>';
+  } finally {
+    isLoadingPosts = false;
   }
-  isLoadingPosts = false;
 }
 
 // ====================================================
@@ -1148,7 +1157,14 @@ function setupNavigation() {
   if (appMain) {
     appMain.addEventListener("scroll", () => {
       if (appMain.scrollTop + appMain.clientHeight >= appMain.scrollHeight - 300) {
-        if (hasMorePosts && !isLoadingPosts) fetchPostsPaged();
+        if (!document.getElementById("tabPosts").classList.contains("active") || isLoadingPosts) return;
+        if (visibleFeedCount < availableFeedCount) {
+          visibleFeedCount += POSTS_PER_PAGE;
+          applySortAndRender();
+        } else if (hasMorePosts) {
+          visibleFeedCount += POSTS_PER_PAGE;
+          fetchPostsPaged();
+        }
       }
     });
   }
@@ -1872,7 +1888,9 @@ function applySortAndRender() {
       const isMinor = !isMajorArea(post.area);
       const localBonus = isMinor ? 2 : 0;
 
-      return (likesCount * 1) + (bookmarksCount * 2.5) + localBonus;
+      const key = String(post.id);
+      if (!recommendationNoise.has(key)) recommendationNoise.set(key, Math.random());
+      return Math.log1p(likesCount + bookmarksCount * 2.5 + localBonus) * 2 + recommendationNoise.get(key) * 10;
     };
 
     // スコア順にソート
@@ -1901,13 +1919,15 @@ function applySortAndRender() {
   } else if (currentSortMode === "following") {
     // ★ フォロー中のみ
     if (!currentUser || (currentUser.following || []).length === 0) {
+      availableFeedCount = 0;
       renderPosts([]);
       return;
     }
     list = list.filter(p => (currentUser.following || []).includes(p.user_id));
   }
 
-  renderPosts(list);
+  availableFeedCount = list.length;
+  renderPosts(list.slice(0, visibleFeedCount));
 }
 
 function renderPosts(items) {
@@ -4562,6 +4582,7 @@ function setupEventListeners() {
   // 最新
   safeOnClick("sortNewestBtn", () => {
     currentSortMode = "newest";
+    visibleFeedCount = POSTS_PER_PAGE;
     updateFeedTabsUI("sortNewestBtn");
     applySortAndRender();
     scrollToAppTop(); // ★ 一番上に戻す
@@ -4570,6 +4591,7 @@ function setupEventListeners() {
   // 週間人気（おすすめ）
   safeOnClick("sortPopularBtn", () => {
     currentSortMode = "popular";
+    visibleFeedCount = POSTS_PER_PAGE;
     updateFeedTabsUI("sortPopularBtn");
     applySortAndRender();
     scrollToAppTop(); // ★ 一番上に戻す
@@ -4578,6 +4600,7 @@ function setupEventListeners() {
   // フォロー中
   safeOnClick("sortFollowingBtn", () => {
     currentSortMode = "following";
+    visibleFeedCount = POSTS_PER_PAGE;
     updateFeedTabsUI("sortFollowingBtn");
     applySortAndRender();
     scrollToAppTop(); // ★ 一番上に戻す
