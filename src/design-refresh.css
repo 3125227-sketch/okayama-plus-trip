@@ -150,11 +150,13 @@ body:has(#tabRouteHub.active) #mobileNotifyBellBtn { visibility:hidden; }
 .more-information { margin:23px 17px 12px; }
 .more-information h3 { font-size:12px; margin-bottom:7px; }
 .more-information-cards { display:flex; gap:10px; overflow-x:auto; padding:0 0 5px; }
-.more-information-cards button { position:relative; flex:0 0 72%; height:149px; border:0; border-radius:8px; padding:26px 16px; color:#fff; background:linear-gradient(#ff2389,#f23782 55%,#4a1832); text-align:left; }
-.more-information-cards button:nth-child(2) { color:var(--text-primary); background:linear-gradient(#fff 20%,#f4c8d8 65%,#716570); }
-.more-information-cards i { display:inline-block; vertical-align:middle; margin-right:12px; font-size:35px; opacity:.7; }
-.more-information-cards strong { font-size:18px; }
-.more-information-cards small { position:absolute; bottom:11px; left:13px; color:#fff; font-size:9px; }
+.more-information-cards button { position:relative; isolation:isolate; display:flex; flex:0 0 min(72%, 300px); flex-direction:column; justify-content:flex-end; gap:5px; min-width:0; height:149px; overflow:hidden; border:0; border-radius:8px; padding:12px 14px; background:linear-gradient(#eb3d83,#57172f); color:#fff; text-align:left; cursor:pointer; }
+.more-information-cards img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; }
+.more-information-cards button:has(img)::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(transparent 20%, #000c); }
+.more-information-cards :is(strong,small) { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
+.more-information-cards strong { font-size:15px; }
+.more-information-cards small { font-size:11px; }
+.more-information-cards .empty-state { padding:12px 0; }
 .more-existing-tools { margin-top:20px; }
 /* New post: plain basic fields, gray upload row, optional comment, pink pill. */
 #postModal { justify-content:flex-start; align-items:center; background:#0005; }
@@ -220,6 +222,49 @@ html.theme-dark #postModal .post-form-sheet :is(.modal-header,.post-form-section
 #tabProfile .spot-card { border-radius:12px; border:0; box-shadow:none; }
 #tabProfile .card-overlay-top, #tabProfile .card-overlay-footer, #tabProfile .card-overlay-tags { display:none; }
 #tabProfile .card-overlay-title { font-size:12px; }
+.profile-back-btn { display:none; }
+body:has(#tabProfile.active) #openDrawerBtn,
+body:has(#tabProfile.active) .mobile-bottom-nav,
+body:has(#userProfileModal.show) .mobile-bottom-nav { display:none; }
+body:has(#tabProfile.active) .profile-back-btn { display:block; }
+body:has(#tabProfile.active) .app-main { padding-bottom:calc(24px + var(--app-safe-bottom)); }
+
+#userProfileModal { align-items:center; }
+#userProfileModal .public-profile-sheet {
+  width:min(100%, 610px);
+  max-width:610px;
+  padding:0 29px 24px;
+  background:var(--bg-surface);
+  color:var(--text-primary);
+}
+.public-profile-header {
+  position:sticky;
+  top:0;
+  z-index:2;
+  justify-content:center;
+  min-height:72px;
+  padding:0 43px;
+  margin:0;
+  background:var(--bg-surface);
+}
+.public-profile-header h2 { font-size:14px; overflow-wrap:anywhere; text-align:center; }
+.public-profile-header .close-btn { position:absolute; left:0; background:transparent; color:var(--reference-ink); font-size:16px; }
+.public-profile-sheet .profile-card { flex-direction:column; align-items:center; text-align:center; padding:14px 0 10px; border:0; box-shadow:none; background:transparent; }
+.public-profile-sheet .profile-avatar-box { width:98px; height:98px; margin-bottom:10px; }
+.public-profile-sheet .profile-info { width:100%; }
+.public-profile-sheet .follow-counts,
+.public-profile-sheet .featured-badges-row { justify-content:center; }
+.public-profile-actions { display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+.public-profile-actions #upModalFollowBtn { min-width:116px; }
+#upModalBio { margin-bottom:14px; font-size:13px; line-height:1.55; color:var(--reference-ink); white-space:pre-wrap; overflow-wrap:anywhere; }
+#upModalPostsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#upModalPostsGrid .spot-card { aspect-ratio:3/4; border:0; border-radius:12px; box-shadow:none; text-align:left; }
+.public-profile-post-title { position:absolute; inset:auto 0 0; padding:22px 10px 9px; color:#fff; font-size:12px; font-weight:600; overflow-wrap:anywhere; background:linear-gradient(transparent,#000b); }
+@media(max-width:767px) {
+  #userProfileModal .public-profile-sheet {
+    padding:var(--app-safe-top) 29px calc(24px + var(--app-safe-bottom)) !important;
+  }
+}
 #tabNotifications .section-title-box { display:none; }
 #tabNotifications .clean-card-box { border:0; border-radius:5px; box-shadow:none; }
 @media(max-width:650px) {

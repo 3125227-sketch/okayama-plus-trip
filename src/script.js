@@ -1092,11 +1092,16 @@ function setupNavigation() {
   const navElements = document.querySelectorAll(".sidebar-item, .mobile-bottom-nav .nav-item, .drawer-item, .more-item");
   const tabPanes = document.querySelectorAll(".tab-pane");
   const pageTitle = document.getElementById("pageTitle");
+  let profileReturnTab = "tabMore";
 
   navElements.forEach(item => {
     item.addEventListener("click", () => {
       const tabId = item.getAttribute("data-tab");
       if (!tabId) return;
+      const previousTab = document.querySelector(".tab-pane.active")?.id;
+      if (tabId === "tabProfile" && previousTab !== "tabProfile" && previousTab !== "tabSettings") {
+        profileReturnTab = [...navElements].some(nav => nav.dataset.tab === previousTab) ? previousTab : "tabMore";
+      }
       document.getElementById("detailModal").classList.remove("show");
 
       navElements.forEach(n => n.classList.remove("active"));
@@ -1173,6 +1178,10 @@ function setupNavigation() {
         });
       }
     });
+  });
+
+  safeOnClick("backFromProfileBtn", () => {
+    document.querySelector(`[data-tab="${profileReturnTab}"]`)?.click();
   });
 
   const appMain = document.querySelector(".app-main");
@@ -1535,6 +1544,7 @@ function renderAboutPage() {
 // 4. お知らせ欄
 // ====================================================
 function renderAnnouncements() {
+  renderMoreAnnouncements();
   const modalContainer = document.getElementById("notifyPageOfficialListContainer") || document.getElementById("announcementListModal") || document.getElementById("notifyOfficialSection");
   if (!modalContainer) return;
   modalContainer.innerHTML = "";
@@ -1560,6 +1570,41 @@ function renderAnnouncements() {
     `;
     card.onclick = () => openNewsDetail(item);
     modalContainer.appendChild(card);
+  });
+}
+
+function renderMoreAnnouncements() {
+  const list = document.getElementById("moreOfficialAnnouncements");
+  list.replaceChildren();
+  if (announcementsData.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "現在、公式お知らせはありません";
+    list.append(empty);
+    return;
+  }
+
+  announcementsData.forEach(item => {
+    const card = document.createElement("button");
+    card.type = "button";
+    if (item.image_url) {
+      const image = document.createElement("img");
+      image.src = item.image_url;
+      image.alt = "";
+      image.loading = "lazy";
+      image.addEventListener("error", () => image.remove(), { once: true });
+      card.append(image);
+    }
+    const title = document.createElement("strong");
+    title.textContent = item.title;
+    card.append(title);
+    if (item.sub_text) {
+      const summary = document.createElement("small");
+      summary.textContent = item.sub_text;
+      card.append(summary);
+    }
+    card.addEventListener("click", () => openNewsDetail(item));
+    list.append(card);
   });
 }
 
@@ -2229,7 +2274,7 @@ function openUserProfile(userId, fallbackNickname) {
   const nickEl = document.getElementById("upModalNickname");
   const userEl = document.getElementById("upModalUsername");
   const bioEl = document.getElementById("upModalBio");
-  if (nickEl) nickEl.innerHTML = `${targetUser.nickname} ${adminBadge}`;
+  if (nickEl) nickEl.innerHTML = `${routeText(targetUser.nickname || targetUser.user_id)} ${adminBadge}`;
   if (userEl) userEl.textContent = `@${targetUser.user_id}`;
   if (bioEl) bioEl.textContent = targetUser.bio || "自己紹介文はありません";
   // openUserProfile 関数内の bioEl の処理のすぐ下に追加
@@ -2237,9 +2282,8 @@ function openUserProfile(userId, fallbackNickname) {
   if (upBadgesBox) {
     upBadgesBox.innerHTML = "";
     const featured = parseArray(targetUser.featured_badges || "[]");
-    if (featured.length === 0) {
-      upBadgesBox.innerHTML = `<span style="font-size:11px; color:#94a3b8;">セット中のバッジはありません</span>`;
-    } else {
+    document.getElementById("upModalBadgesArea").hidden = featured.length === 0;
+    if (featured.length > 0) {
       featured.forEach(badgeTitle => {
         const found = (targetUser.achievements ? parseArray(targetUser.achievements) : []).find(a => a.title === badgeTitle) ||
                       masterBadgesData.find(b => b.title === badgeTitle) || { title: badgeTitle };
@@ -2285,6 +2329,7 @@ function openUserProfile(userId, fallbackNickname) {
       dmBtn.style.display = "inline-flex";
       dmBtn.onclick = () => {
         modal.classList.remove("show");
+        document.getElementById("detailModal").classList.remove("show");
         openDmChatPage(targetUser.user_id, targetUser.nickname);
       };
     }
@@ -2302,10 +2347,11 @@ function openUserProfile(userId, fallbackNickname) {
       grid.innerHTML = `<div class="empty-state">まだ投稿がありません</div>`;
     } else {
       userPosts.forEach(p => {
-        const d = document.createElement("div");
+        const d = document.createElement("button");
+        d.type = "button";
         d.className = "spot-card";
-        const mainImg = (p.images && p.images[0]) || p.image_url;
-        d.innerHTML = `<div class="card-img-wrap"><img src="${mainImg}" class="card-img"></div><div class="card-body"><div class="card-title">${p.title}</div></div>`;
+        const mainImg = parseArray(p.images)[0] || p.image_url;
+        d.innerHTML = `${mainImg ? `<img src="${routeText(mainImg)}" class="card-img" alt="" loading="lazy">` : ""}<span class="public-profile-post-title">${routeText(p.title)}</span>`;
         d.onclick = () => { modal.classList.remove("show"); openDetail(p); };
         grid.appendChild(d);
       });
@@ -2313,6 +2359,7 @@ function openUserProfile(userId, fallbackNickname) {
   }
 
   modal.classList.add("show");
+  modal.querySelector(".public-profile-sheet").scrollTop = 0;
 }
 
 function openBlockMuteMenu(targetUser) {
@@ -3391,7 +3438,6 @@ async function openDetail(item) {
   });
 
   safeOnClick("detailUserBtn", () => {
-    document.getElementById("detailModal").classList.remove("show");
     openUserProfile(item.user_id, item.nickname);
   });
 
@@ -3924,8 +3970,7 @@ function fetchBackgroundLocation() {
 // 「＋」ボタン用：OKATRIカメラを開く
 function handleOpenPostAction() {
   document.getElementById("detailModal").classList.remove("show");
-  document.getElementById("postModal").classList.add("show");
-  document.getElementById("postForm").scrollTop = 0;
+  window.OkCamera.open();
 }
 
 // ホームのボタン用：アルバムを開く（最大4枚）

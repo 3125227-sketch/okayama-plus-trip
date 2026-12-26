@@ -11,8 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=figma-faithful-4">
-  <link rel="stylesheet" href="design-refresh.css?v=figma-faithful-4">
+  <link rel="stylesheet" href="style.css?v=figma-profiles-5">
+  <link rel="stylesheet" href="design-refresh.css?v=figma-profiles-5">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -100,6 +100,7 @@
     <header class="mobile-header">
       <div class="mobile-header-top">
         <button class="hamburger-btn" id="openDrawerBtn" title="メニュー"><i class="fa-solid fa-bars"></i></button>
+        <button type="button" class="hamburger-btn profile-back-btn" id="backFromProfileBtn" aria-label="戻る"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
         <div class="header-title-centered" id="pageTitle">OKATRI</div>
         <button type="button" class="header-feed-search" id="feedSearchBtn" title="フィードを検索" aria-label="フィードを検索"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
         <button type="button" class="notify-bell-wrap header-action-btn" id="mobileNotifyBellBtn" title="通知" aria-label="通知">
@@ -223,7 +224,10 @@
           <button type="button" class="more-item" data-tab="tabProfile"><i class="fa-regular fa-user"></i><span>マイプロフィール</span><i class="fa-solid fa-chevron-right"></i></button>
           <button type="button" class="more-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question"></i><span>OKATRIとは</span><i class="fa-solid fa-chevron-right"></i></button>
         </div>
-        <div class="more-information"><h3>情報</h3><div class="more-information-cards"><button type="button" class="more-item" data-tab="tabSettings"><i class="fa-solid fa-lock"></i><strong>情報の安全について</strong><small>情報の安全について</small></button><button type="button" class="more-item" data-tab="tabSettings"><strong>ホーム画面を<br>さらに便利に</strong><small>ホーム画面の表示設定</small></button></div></div>
+        <section class="more-information" aria-labelledby="moreInformationTitle">
+          <h3 id="moreInformationTitle">情報</h3>
+          <div class="more-information-cards" id="moreOfficialAnnouncements"><p class="empty-state">公式お知らせを読み込み中…</p></div>
+        </section>
         <div class="more-menu-list more-existing-tools">
           <button type="button" id="referenceCameraBtn" class="more-item"><i class="fa-solid fa-camera"></i><span>カメラで撮影</span><i class="fa-solid fa-chevron-right"></i></button>
           <button type="button" class="more-item" data-tab="tabArea"><i class="fa-regular fa-map"></i><span>エリアマップ・my world</span><i class="fa-solid fa-chevron-right"></i></button>
@@ -1046,17 +1050,16 @@
 </div>
 
 <!-- 相手ユーザープロフィールモーダル -->
-<div class="modal-backdrop" id="userProfileModal">
-  <div class="modal-sheet">
-    <div class="modal-header">
-      <h2 id="upModalNickname">ユーザー情報</h2>
-      <button class="close-btn" id="closeUserProfileModalBtn"><i class="fa-solid fa-xmark"></i></button>
+<div class="modal-backdrop" id="userProfileModal" role="dialog" aria-modal="true" aria-labelledby="upModalUsername">
+  <div class="modal-sheet public-profile-sheet">
+    <div class="modal-header public-profile-header">
+      <button type="button" class="close-btn" id="closeUserProfileModalBtn" aria-label="戻る"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+      <h2 id="upModalUsername">@user</h2>
     </div>
-    <div class="profile-card" style="margin-bottom:12px;">
+    <div class="profile-card">
       <div class="profile-avatar-box" id="upModalAvatarBox"><i class="fa-solid fa-user"></i></div>
       <div class="profile-info">
-        <h3 id="upModalUsername">@user</h3>
-        <p id="upModalBio">プロフィール情報</p>
+        <h3 id="upModalNickname">ユーザー情報</h3>
 
         <!-- ★ 追加: 相手のセット中バッジ -->
         <div id="upModalBadgesArea" style="margin-top:8px; margin-bottom:8px;">
@@ -1069,14 +1072,14 @@
         </div>
       </div>
     </div>
-    <div style="display:flex; gap:8px; margin-bottom:12px;">
-      <button id="upModalFollowBtn" class="btn-primary" style="flex:1;"><i class="fa-solid fa-user-plus"></i> フォロー</button>
-      <button id="upModalDmBtn" class="btn-secondary" style="flex:1;"><i class="fa-regular fa-paper-plane"></i> メッセージ</button>
+    <div class="public-profile-actions">
+      <button id="upModalFollowBtn" class="btn-primary"><i class="fa-solid fa-user-plus"></i> フォロー</button>
+      <button id="upModalDmBtn" class="btn-secondary"><i class="fa-regular fa-paper-plane"></i> メッセージ</button>
       <!-- ★ 追加: ブロック/ミュートボタン -->
       <button id="upModalBlockBtn" class="btn-report" style="padding:6px 10px;" title="ブロック/ミュート"><i class="fa-solid fa-ban"></i></button>
     </div>
-    <h3 class="sub-heading">投稿一覧</h3>
-    <div class="spot-grid" id="upModalPostsGrid"></div>
+    <p id="upModalBio"></p>
+    <div class="spot-grid" id="upModalPostsGrid" aria-label="投稿一覧"></div>
   </div>
 </div>
 
@@ -1696,9 +1699,9 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="camera.js?v=post-top-nearby300"></script>
-<script src="script.js?v=figma-faithful-4"></script>
-<script src="route-ui.js?v=figma-faithful-4"></script>
-<script src="reference-ui.js?v=figma-faithful-4"></script>
+<script src="script.js?v=figma-profiles-5"></script>
+<script src="route-ui.js?v=figma-profiles-5"></script>
+<script src="reference-ui.js?v=figma-profiles-5"></script>
 <script src="i18n.js?v=on-device"></script>
 </body>
 </html>
