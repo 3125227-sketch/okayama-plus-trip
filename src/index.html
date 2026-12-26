@@ -11,8 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=figma-route-feed-1">
-  <link rel="stylesheet" href="design-refresh.css?v=figma-route-feed-1">
+  <link rel="stylesheet" href="style.css?v=figma-faithful-2">
+  <link rel="stylesheet" href="design-refresh.css?v=figma-faithful-2">
   <link rel="icon" type="image/png" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <link rel="apple-touch-icon" href="https://dkbcnzrniknrvnflnytc.supabase.co/storage/v1/object/public/post_images/Screenshot%202026-10-03%2000.05.35.png">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -22,7 +22,7 @@
 <body>
 
 <div class="app-container">
-  
+
   <!-- ==========================================
        【PC用】左サイドバー
   =========================================== -->
@@ -38,16 +38,17 @@
     <button class="btn-primary sidebar-post-btn" id="sidebarPostBtn"><i class="fa-solid fa-plus"></i> スポットを投稿</button>
 
     <nav class="sidebar-nav">
-      <div class="sidebar-item active" data-tab="tabPosts"><i class="fa-solid fa-layer-group s-icon"></i> フィード</div>
+      <div class="sidebar-item active" data-tab="tabPosts"><i class="fa-solid fa-border-all s-icon"></i> フィード</div>
       <div class="sidebar-item" data-tab="tabRouteHub"><i class="fa-solid fa-route s-icon"></i> ルート</div>
-      <div class="sidebar-item" data-tab="tabArea"><i class="fa-solid fa-map-location-dot s-icon"></i> 地域情報</div>
+      <div class="sidebar-item" data-tab="tabRegion"><i class="fa-regular fa-map s-icon"></i> 地域情報</div>
+      <details class="menu-other-group">
+        <summary class="sidebar-item"><i class="fa-solid fa-ellipsis s-icon"></i> その他 <span class="menu-other-count notify-badge-count" id="sidebarNotifyCount">0</span><i class="fa-solid fa-chevron-down menu-other-chevron" aria-hidden="true"></i></summary>
+        <div class="menu-other-items">
+          <div class="sidebar-item" data-tab="tabArea"><i class="fa-regular fa-map s-icon"></i> エリアマップ</div>
       <div class="sidebar-item" data-tab="tabRoutes"><i class="fa-solid fa-wand-magic-sparkles s-icon"></i> ルート作成</div>
       <div class="sidebar-item" data-tab="tabAchievements"><i class="fa-solid fa-award s-icon"></i> アチーブメント図鑑</div>
       <div class="sidebar-item" data-tab="tabAccounts"><i class="fa-solid fa-magnifying-glass s-icon"></i> 検索</div>
       <div class="sidebar-item" data-tab="tabProfile"><i class="fa-regular fa-user s-icon"></i> マイページ</div>
-      <details class="menu-other-group">
-        <summary class="sidebar-item"><i class="fa-solid fa-ellipsis s-icon"></i> その他 <span class="menu-other-count notify-badge-count" id="sidebarNotifyCount">0</span><i class="fa-solid fa-chevron-down menu-other-chevron" aria-hidden="true"></i></summary>
-        <div class="menu-other-items">
           <div class="sidebar-item" data-tab="tabNotifications"><i class="fa-regular fa-bell s-icon"></i> 通知</div>
           <div class="sidebar-item" data-tab="tabDiary"><i class="fa-solid fa-book-open s-icon"></i> 旅の記録</div>
           <div class="sidebar-item" data-tab="tabStories"><i class="fa-solid fa-book-bookmark s-icon"></i> OKATRI物語</div>
@@ -72,28 +73,17 @@
   <div class="drawer-overlay" id="drawerOverlay"></div>
   <aside class="mobile-drawer" id="mobileDrawer">
     <div class="drawer-header">
-      <span class="brand-title" style="font-size:16px;">MENU</span>
+      <span class="brand-title" style="font-size:16px;">メニュー</span>
       <button class="close-btn" id="closeDrawerBtn"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
     <nav class="drawer-nav">
-      <div class="drawer-item" data-tab="tabPosts"><i class="fa-solid fa-layer-group d-icon"></i> フィード</div>
-      <div class="drawer-item" data-tab="tabRouteHub"><i class="fa-solid fa-route d-icon"></i> ルート</div>
-      <div class="drawer-item" data-tab="tabArea"><i class="fa-solid fa-map-location-dot d-icon"></i> 地域情報</div>
-      <div class="drawer-item" data-tab="tabRoutes"><i class="fa-solid fa-wand-magic-sparkles d-icon"></i> ルート作成</div>
-      <div class="drawer-item" data-tab="tabAchievements"><i class="fa-solid fa-award d-icon"></i> アチーブメント図鑑</div>
-      <div class="drawer-item" data-tab="tabAccounts"><i class="fa-solid fa-magnifying-glass d-icon"></i> 検索</div>
-      <div class="drawer-item" data-tab="tabProfile"><i class="fa-regular fa-user d-icon"></i> マイページ</div>
-      <details class="menu-other-group">
-        <summary class="drawer-item"><i class="fa-solid fa-ellipsis d-icon"></i> その他 <span class="menu-other-count notify-badge-count" id="drawerNotifyCount">0</span><i class="fa-solid fa-chevron-down menu-other-chevron" aria-hidden="true"></i></summary>
-        <div class="menu-other-items">
-          <div class="drawer-item" data-tab="tabNotifications"><i class="fa-regular fa-bell d-icon"></i> 通知</div>
-          <div class="drawer-item" data-tab="tabDiary"><i class="fa-solid fa-book-open d-icon"></i> 旅の記録</div>
-          <div class="drawer-item" data-tab="tabStories"><i class="fa-solid fa-book-bookmark d-icon"></i> OKATRI物語</div>
-          <div class="drawer-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question d-icon"></i> オカトリについて</div>
-          <div class="drawer-item" data-tab="tabSettings" id="drawerSettingsLink"><i class="fa-solid fa-gear d-icon"></i> 設定</div>
-        </div>
-      </details>
+      <button type="button" class="drawer-item reference-drawer-profile" data-tab="tabProfile"><span id="referenceDrawerAvatar"><i class="fa-regular fa-user"></i></span><span id="referenceDrawerName">マイプロフィール</span><i class="fa-solid fa-chevron-right"></i></button>
+      <button type="button" class="reference-drawer-settings" data-reference-settings="account"><i class="fa-solid fa-at"></i><span>名前・ユーザーネーム変更</span><i class="fa-solid fa-chevron-right"></i></button>
+      <button type="button" class="reference-drawer-settings" data-reference-settings="profile"><i class="fa-solid fa-font"></i><span>自由紹介文変更</span><i class="fa-solid fa-chevron-right"></i></button>
+      <button type="button" class="reference-drawer-settings" data-reference-settings="profile"><i class="fa-regular fa-face-smile"></i><span>プロフィールアイコン変更</span><i class="fa-solid fa-chevron-right"></i></button>
+      <button type="button" class="reference-drawer-settings" data-reference-settings="display"><i class="fa-solid fa-sliders"></i><span>表示設定</span><i class="fa-solid fa-chevron-right"></i></button>
+      <button type="button" class="drawer-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question"></i><span>OKATRIとは</span><i class="fa-solid fa-chevron-right"></i></button>
     </nav>
 
     <div class="drawer-footer">
@@ -105,7 +95,7 @@
        メインコンテンツエリア
   =========================================== -->
   <div class="main-wrapper">
-    
+
     <!-- 【スマホ用】上部ヘッダー（完全中央揃え） -->
     <header class="mobile-header">
       <div class="mobile-header-top">
@@ -136,7 +126,7 @@
     </header>
 
     <main class="app-main">
-      
+
       <!-- 1. 投稿一覧タブ -->
       <section id="tabPosts" class="tab-pane active">
         <!-- ソリッド＆クリーンなヒーローバナー -->
@@ -220,28 +210,37 @@
         </div>
       </section>
 
+      <section id="tabRegion" class="tab-pane"><button type="button" id="openRegionCityBtn" class="reference-select-row"><span>市町村</span><strong id="regionCityLabel">総社市</strong></button><div id="regionContent" class="region-article"></div></section>
+
       <!-- その他 -->
       <section id="tabMore" class="tab-pane">
-        <div class="route-hub-heading"><div><span class="route-hub-eyebrow">EXPLORE OKATRI</span><h2>その他</h2><p>旅の記録や設定をここから開けます。</p></div></div>
+        <div class="more-feature-links">
+          <button type="button" class="more-item more-feature" data-tab="tabAchievements"><i class="fa-solid fa-award"></i><small>バッジを集めよう！</small><strong>アチーブメント</strong></button>
+          <button type="button" class="more-item more-feature" data-tab="tabStories"><i class="fa-regular fa-map"></i><small>ストーリーで岡山を楽しもう！</small><strong>OKATRI物語</strong></button>
+        </div>
         <div class="more-menu-list">
-          <button type="button" class="more-item" data-tab="tabProfile"><i class="fa-regular fa-user"></i><span>マイページ</span><i class="fa-solid fa-chevron-right"></i></button>
-          <button type="button" class="more-item" data-tab="tabNotifications"><i class="fa-regular fa-bell"></i><span>通知</span><i class="fa-solid fa-chevron-right"></i></button>
+          <button type="button" id="moreSearchBtn" class="more-search"><i class="fa-solid fa-magnifying-glass"></i> キーワードで投稿・ルート・ユーザーを検索</button>
+          <button type="button" class="more-item" data-tab="tabProfile"><i class="fa-regular fa-user"></i><span>マイプロフィール</span><i class="fa-solid fa-chevron-right"></i></button>
+          <button type="button" class="more-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question"></i><span>OKATRIとは</span><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="more-information"><h3>情報</h3><div class="more-information-cards"><button type="button" class="more-item" data-tab="tabSettings"><i class="fa-solid fa-lock"></i><strong>情報の安全について</strong><small>情報の安全について</small></button><button type="button" class="more-item" data-tab="tabSettings"><strong>ホーム画面を<br>さらに便利に</strong><small>ホーム画面の表示設定</small></button></div></div>
+        <div class="more-menu-list more-existing-tools">
+          <button type="button" class="more-item" data-tab="tabArea"><i class="fa-regular fa-map"></i><span>エリアマップ・my world</span><i class="fa-solid fa-chevron-right"></i></button>
+          <button type="button" class="more-item" data-tab="tabRoutes"><i class="fa-solid fa-route"></i><span>ルート作成</span><i class="fa-solid fa-chevron-right"></i></button>
           <button type="button" class="more-item" data-tab="tabDiary"><i class="fa-solid fa-book-open"></i><span>旅の記録</span><i class="fa-solid fa-chevron-right"></i></button>
-          <button type="button" class="more-item" data-tab="tabStories"><i class="fa-solid fa-book-bookmark"></i><span>OKATRI物語</span><i class="fa-solid fa-chevron-right"></i></button>
-          <button type="button" class="more-item" data-tab="tabAchievements"><i class="fa-solid fa-award"></i><span>アチーブメント図鑑</span><i class="fa-solid fa-chevron-right"></i></button>
-          <button type="button" class="more-item" data-tab="tabAbout"><i class="fa-regular fa-circle-question"></i><span>オカトリについて</span><i class="fa-solid fa-chevron-right"></i></button>
+          <button type="button" class="more-item" data-tab="tabNotifications"><i class="fa-regular fa-bell"></i><span>通知・お知らせ</span><i class="fa-solid fa-chevron-right"></i></button>
           <button type="button" class="more-item" data-tab="tabSettings"><i class="fa-solid fa-gear"></i><span>設定</span><i class="fa-solid fa-chevron-right"></i></button>
         </div>
       </section>
 
       <!-- みんなのルート -->
       <section id="tabRouteHub" class="tab-pane">
-        <div class="route-hub-heading"><div><span class="route-hub-eyebrow">OKAYAMA ROUTES</span><h2>ルート</h2><p>誰かのおすすめを、次の旅へ。</p></div><button type="button" class="route-post-link" id="openNewRouteBtn"><i class="fa-solid fa-plus"></i> ルートを投稿</button></div>
-        <div class="route-hub-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="routeHubSearch" placeholder="場所やルート名を検索" aria-label="ルートを検索"></div>
-        <select id="routeHubArea" class="route-hub-area" aria-label="エリアで絞り込み" hidden><option value="">すべてのエリア</option><option>岡山市</option><option>倉敷市</option><option>津山・美作</option><option>備前・瀬戸内</option><option>笠岡・井原</option><option>高梁・新見</option><option>真庭・蒜山</option><option>その他の岡山</option></select>
+        <div class="route-hub-toolbar"><button type="button" class="route-post-link" id="openNewRouteBtn">ルートを投稿</button><button type="button" id="sortRouteFavoritesBtn" hidden>並べ替え</button></div>
+        <div class="route-hub-search" hidden><input type="search" id="routeHubSearch" placeholder="場所やルート名を検索" aria-label="ルートを検索"></div>
+        <select id="routeHubArea" class="route-hub-area" aria-label="エリアで絞り込み" hidden><option>岡山中心エリア</option><option>東備エリア</option><option>倉敷エリア</option><option>井笠エリア</option><option>高梁エリア</option><option>阿新エリア</option><option>津山エリア</option><option>真庭エリア</option><option>勝英エリア</option></select>
         <div class="route-hub-list" id="routeHubList"><div class="empty-state">ルートを読み込み中...</div></div>
-        <div class="route-hub-filters" role="group" aria-label="ルート表示"><button type="button" class="active" data-route-filter="all"><i class="fa-solid fa-border-all"></i> すべて</button><button type="button" data-route-filter="favorite"><i class="fa-regular fa-star"></i> お気に入り</button><button type="button" data-route-filter="area"><i class="fa-solid fa-map-location-dot"></i> エリア別</button></div>
-        <button type="button" class="route-planner-link" id="openRoutePlannerBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> 巡回プランを作成する <i class="fa-solid fa-chevron-right"></i></button>
+        <div class="route-hub-filters" role="group" aria-label="ルート表示"><button type="button" class="active" data-route-filter="all">すべて</button><button type="button" data-route-filter="favorite">お気に入り</button><button type="button" data-route-filter="area">エリア別</button></div>
+
       </section>
 
       <!-- 3. ルート作成 ＆ 最短プランタブ -->
@@ -250,7 +249,7 @@
           <h2 class="section-heading">ルート・ツアープラン作成</h2>
           <p class="section-desc">地点を選んで巡回ルートを生成、または道なりモデルコースを自動作成</p>
         </div>
-        
+
         <div class="route-mode-tabs">
           <button class="mode-tab active" id="modeCustomBtn"><i class="fa-solid fa-route" aria-hidden="true"></i> 自由選択ルート</button>
           <button class="mode-tab" id="modeAiBtn"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> 道なり最適化プラン</button>
@@ -324,7 +323,7 @@
               </div>
               <ul id="routeTimeline" class="timeline"></ul>
               <a id="googleMapsLink" href="#" target="_blank" class="btn-google-nav"><i class="fa-solid fa-arrow-up-right-from-square"></i> Googleマップでナビ開始</a>
-              
+
               <!-- ★ 追加: ルートシェアボタングループ -->
               <div style="display:flex; gap:8px; margin-top:10px;">
                 <button type="button" class="btn-share-x" id="shareRouteXBtn"><i class="fa-brands fa-x-twitter"></i> Xでシェア</button>
@@ -384,7 +383,7 @@
       <!-- 7. マイページタブ -->
       <section id="tabProfile" class="tab-pane">
         <h2 class="section-heading" style="margin-bottom:16px;">マイページ</h2>
-        
+
         <div class="profile-card">
           <div class="profile-avatar-box" id="myAvatarBox"><i class="fa-solid fa-user"></i></div>
           <div class="profile-info">
@@ -435,10 +434,10 @@
             <!-- ★ スタンプボタン ＆ スポット共有ボタン -->
             <button type="button" id="openDmStickerBtn" class="dm-tool-btn" title="スタンプ"><i class="fa-regular fa-face-smile"></i></button>
             <button type="button" id="openDmShareSpotBtn" class="dm-tool-btn" title="行きたい場所を共有"><i class="fa-solid fa-map-location-dot"></i></button>
-            
+
             <input type="text" id="dmPageInput" placeholder="メッセージを入力...">
             <button id="sendDmPageBtn" class="btn-primary" style="width:auto; padding:8px 18px;">送信</button>
-            
+
             <!-- スタンプ選択ポップアップ -->
             <div id="dmStickerPicker" class="sticker-picker-popup" style="display:none;"></div>
           </div>
@@ -480,7 +479,7 @@
               <label for="settingsNickname">ニックネーム</label>
               <input type="text" id="settingsNickname" required placeholder="表示名">
             </div>
-           
+
             <div class="form-group">
               <label for="settingsBio">自己紹介</label>
               <textarea id="settingsBio" rows="3" placeholder="自己紹介文を入力"></textarea>
@@ -583,7 +582,7 @@
 
         <div id="storyListContainer" class="story-h-scroll" style="flex-wrap:wrap; gap:16px;"></div>
       </section>
-      
+
       <!-- アチーブメント図鑑 ＆ スタンプラリータブ -->
       <section id="tabAchievements" class="tab-pane">
         <div class="section-title-box">
@@ -663,10 +662,10 @@
 
     <!-- 【スマホ用】ボトムナビ -->
     <nav class="mobile-bottom-nav">
-      <div class="nav-item active" data-tab="tabPosts"><div class="nav-icon"><i class="fa-solid fa-layer-group"></i></div><div class="nav-label">フィード</div></div>
+      <div class="nav-item active" data-tab="tabPosts"><div class="nav-icon"><i class="fa-solid fa-border-all"></i></div><div class="nav-label">フィード</div></div>
       <div class="nav-item" data-tab="tabRouteHub"><div class="nav-icon"><i class="fa-solid fa-route"></i></div><div class="nav-label">ルート</div></div>
       <div class="nav-center-wrap"><button class="center-post-btn" id="mobileCenterPostBtn" title="新規投稿"><i class="fa-solid fa-plus"></i></button><span class="nav-center-label">新規投稿</span></div>
-      <div class="nav-item" data-tab="tabArea"><div class="nav-icon"><i class="fa-solid fa-map-location-dot"></i></div><div class="nav-label">地域情報</div></div>
+      <div class="nav-item" data-tab="tabRegion"><div class="nav-icon"><i class="fa-regular fa-map"></i></div><div class="nav-label">地域情報</div></div>
       <div class="nav-item" data-tab="tabMore"><div class="nav-icon"><i class="fa-solid fa-ellipsis"></i></div><div class="nav-label">その他</div></div>
     </nav>
 
@@ -748,28 +747,12 @@
 <div class="modal-backdrop" id="postModal" role="dialog" aria-modal="true" aria-labelledby="postModalTitle">
   <div class="modal-sheet post-form-sheet">
     <div class="modal-header">
-      <div><h2 id="postModalTitle">スポットを投稿</h2></div>
+      <div><h2 id="postModalTitle">新規投稿</h2></div>
       <button class="close-btn" id="closePostModalBtn" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="postForm">
-      <section class="post-form-section post-photo-section" aria-labelledby="postPhotoHeading">
-        <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-regular fa-image"></i></span><div><span class="post-form-step">01 / PHOTO</span><h3 id="postPhotoHeading">写真を選ぶ</h3></div></div>
-       <div class="form-group">
-        <label id="postImgLabel">最大4枚まで追加できます</label>
-        <!-- アルバムから複数枚選択用（最大4枚） -->
-        <input type="file" id="postMultiImageInput" accept="image/*" multiple style="display:none;">
-
-        <!-- モーダル内でも選び直せるボタン -->
-        <div class="post-photo-actions">
-          <button type="button" class="btn-secondary" id="modalRetakeCameraBtn"><i class="fa-solid fa-camera"></i> 撮影する</button>
-          <button type="button" class="btn-secondary" id="modalPickMultiBtn"><i class="fa-solid fa-images"></i> 写真を追加</button>
-        </div>
-        <div id="imagePreviewBox" class="post-photo-preview"></div>
-      </div>
-      </section>
-
       <section class="post-form-section" aria-labelledby="postPlaceHeading">
-      <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-solid fa-location-dot"></i></span><div><span class="post-form-step">02 / PLACE</span><h3 id="postPlaceHeading">訪れた場所</h3></div></div>
+      <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-solid fa-location-dot"></i></span><div><span class="post-form-step">02 / PLACE</span><h3 id="postPlaceHeading">基本情報</h3></div></div>
       <div class="form-group">
         <button type="button" class="btn-secondary" id="getGeoBtn" style="width:100%;"><i class="fa-solid fa-location-crosshairs"></i> 現在地から再取得</button>
         <div id="geoStatus" class="geo-status-text">位置情報を取得済みです</div>
@@ -782,7 +765,7 @@
 
       <div class="form-group">
           <label>スポット名 <span class="required-badge">必須</span></label>
-          <input type="text" id="postTitle" required placeholder="例: 岡山後楽園">
+          <input type="text" id="postTitle" required placeholder="場所名" aria-label="場所名"><button type="button" id="openPostCityBtn" class="reference-select-row"><span>市町村</span><strong id="postCityLabel">選択</strong></button>
           <div id="postSpotSuggestions" class="spot-suggestions" role="listbox"></div>
           <small id="spotCatalogHint">観光地の候補から選べます。見つからない場合は「新しい観光地として登録」を選んでください。</small>
           <small>候補データ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors（ODbL）</a></small>
@@ -848,6 +831,22 @@
         </div>
       </section>
 
+      <section class="post-form-section post-photo-section" aria-labelledby="postPhotoHeading">
+        <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-regular fa-image"></i></span><div><span class="post-form-step">01 / PHOTO</span><h3 id="postPhotoHeading">写真を選ぶ</h3></div></div>
+       <div class="form-group">
+        <label id="postImgLabel">最大4枚まで追加できます</label>
+        <!-- アルバムから複数枚選択用（最大4枚） -->
+        <input type="file" id="postMultiImageInput" accept="image/*" multiple style="display:none;">
+
+        <!-- モーダル内でも選び直せるボタン -->
+        <div class="post-photo-actions">
+          <button type="button" class="btn-secondary" id="modalRetakeCameraBtn"><i class="fa-solid fa-camera"></i> 撮影する</button>
+          <button type="button" class="btn-secondary" id="modalPickMultiBtn"><span>画像</span><strong>アップロード</strong></button>
+        </div>
+        <div id="imagePreviewBox" class="post-photo-preview"></div>
+      </div>
+      </section>
+
       <section class="post-form-section" aria-labelledby="postStoryHeading">
       <div class="post-form-section-heading"><span class="post-form-section-icon"><i class="fa-solid fa-pen"></i></span><div><span class="post-form-step">03 / STORY</span><h3 id="postStoryHeading">旅のメモ</h3></div></div>
 
@@ -858,13 +857,13 @@
 
       <div class="form-group">
         <label>説明・コメント</label>
-        <textarea id="postDescription" rows="3" placeholder="スポットの見どころや感想（文中に #カフェ　#岡山 などのタグも自由に入力できます）"></textarea>
+        <textarea id="postDescription" rows="3" placeholder="コメントを入力" aria-label="コメント"></textarea><input type="text" id="postHashtags" placeholder="ハッシュタグ(#自然…)(スペースで分割)" aria-label="ハッシュタグ">
       </div>
       </section>
 
       <div class="form-actions">
         <button type="button" class="btn-secondary" id="cancelPostBtn">キャンセル</button>
-        <button type="submit" class="btn-primary" id="submitBtn">投稿を公開</button>
+        <button type="submit" class="btn-primary" id="submitBtn">投稿する</button>
       </div>
     </form>
   </div>
@@ -887,7 +886,7 @@
         <span class="story-editor-step"><i class="fa-solid fa-wand-magic-sparkles"></i> シーンを設計</span>
         <span>種類を選び、演出と本文を入力します</span>
       </div>
-      
+
       <div class="form-group story-editor-section">
         <label>シーンの種類 <span class="required-badge">必須</span></label>
         <select id="sceneTypeSelect" required>
@@ -980,7 +979,7 @@
       <button class="close-btn" id="closeStoryQrModalBtn"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">チラシや現地の看板に印刷してご活用ください</p>
-    
+
     <!-- QRコード画像表示枠 -->
     <div style="background:#ffffff; padding:16px; border-radius:12px; display:inline-block; border:1px solid var(--border-subtle); margin-bottom:12px;">
       <img id="storyQrImg" src="" style="width:200px; height:200px; display:block;" alt="QR Code">
@@ -1057,7 +1056,7 @@
       <div class="profile-info">
         <h3 id="upModalUsername">@user</h3>
         <p id="upModalBio">プロフィール情報</p>
-        
+
         <!-- ★ 追加: 相手のセット中バッジ -->
         <div id="upModalBadgesArea" style="margin-top:8px; margin-bottom:8px;">
           <div style="font-size:11px; font-weight:600; color:var(--text-secondary); margin-bottom:4px;">セット中バッジ</div>
@@ -1165,7 +1164,7 @@
     </form>
   </div>
 </div>
-  
+
 <!-- 公式専用 アチーブメントバッジ作成モーダル -->
 <div class="modal-backdrop" id="createBadgeModal">
   <div class="modal-sheet">
@@ -1310,23 +1309,25 @@
   </div>
 </div>
   <!-- ルートを一から投稿 -->
-<div class="modal-backdrop" id="newRouteModal">
+<div class="modal-backdrop" id="newRouteModal" role="dialog" aria-modal="true" aria-labelledby="newRouteModalTitle">
   <div class="modal-sheet new-route-sheet">
-    <div class="modal-header"><h2>ルートを新規作成</h2><button type="button" class="close-btn" id="closeNewRouteBtn" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-header"><h2 id="newRouteModalTitle">ルートを新規作成</h2><button type="button" class="close-btn" id="closeNewRouteBtn" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button></div>
     <form id="newRouteForm">
       <div class="new-route-section-title">基本情報</div>
-      <div class="form-group"><label for="newRouteTitle">ルート名 <span class="required-badge">必須</span></label><input id="newRouteTitle" maxlength="80" required placeholder="例：倉敷の町並みを歩く半日コース"></div>
-      <div class="new-route-form-row"><div class="form-group"><label for="newRouteArea">エリア</label><select id="newRouteArea"><option value="">エリアを選択</option><option>岡山市</option><option>倉敷市</option><option>津山・美作</option><option>備前・瀬戸内</option><option>笠岡・井原</option><option>高梁・新見</option><option>真庭・蒜山</option><option>その他の岡山</option></select></div><div class="form-group"><label for="newRouteTransport">主な移動手段</label><select id="newRouteTransport"><option>徒歩</option><option>車</option><option>電車・バス</option><option>自転車</option></select></div></div>
-      <div class="form-group"><label for="newRouteDesc">ルートの紹介</label><textarea id="newRouteDesc" rows="3" maxlength="500" placeholder="このルートの見どころや回り方"></textarea></div>
-      <div class="new-route-section-title">立ち寄るスポット <small>2か所以上</small></div>
-      <div class="new-route-spot-add"><input id="newRouteSpotInput" list="newRouteSpotSuggestions" placeholder="スポット名を入力" autocomplete="off"><datalist id="newRouteSpotSuggestions"></datalist><button type="button" id="addNewRouteSpotBtn"><i class="fa-solid fa-plus"></i> 追加</button></div>
-      <p class="new-route-hint">上から順に巡ります。矢印で順番を入れ替えられます。</p>
+      <input id="newRouteTitle" aria-label="タイトル" maxlength="80" required placeholder="タイトル">
+      <label class="reference-select-row"><span>エリア</span><select id="newRouteArea"><option>岡山中心エリア</option><option>東備エリア</option><option>倉敷エリア</option><option>井笠エリア</option><option>高梁エリア</option><option>阿新エリア</option><option>津山エリア</option><option>真庭エリア</option><option>勝英エリア</option></select></label>
+      <label class="reference-select-row"><span>想定交通手段</span><select id="newRouteTransport"><option>鉄道</option><option>徒歩</option><option>車</option><option>バス</option><option>自転車</option></select></label>
+      <input type="hidden" id="newRouteDesc" value="">
+      <div class="new-route-section-title">スポット</div>
+      <input id="newRouteSpotInput" list="newRouteSpotSuggestions" aria-label="スポット名" placeholder="スポット名を入力" autocomplete="off"><datalist id="newRouteSpotSuggestions"></datalist>
+      <div class="new-route-leg-add"><input id="newRouteLegInput" aria-label="移動手段の詳細" placeholder="移動手段を入力"><select id="newRouteLegTransport" aria-label="移動手段"><option>鉄道</option><option>徒歩</option><option>車</option><option>バス</option><option>自転車</option></select><button type="button" id="addNewRouteSpotBtn" aria-label="スポットまたは移動手段を追加"><i class="fa-solid fa-plus"></i></button></div>
       <div id="newRouteStops" class="new-route-stops"></div>
       <p id="newRouteError" class="new-route-error" role="alert"></p>
-      <button type="submit" id="submitNewRouteBtn" class="btn-primary new-route-submit">ルートを投稿する</button>
+      <button type="submit" id="submitNewRouteBtn" class="btn-primary new-route-submit">投稿する</button>
     </form>
   </div>
 </div>
+<div class="modal-backdrop" id="municipalityModal" role="dialog" aria-modal="true" aria-labelledby="municipalityTitle"><div class="modal-sheet municipality-sheet"><div class="modal-header"><button type="button" id="municipalityBackBtn" class="close-btn" aria-label="市町村選択へ戻る" hidden><i class="fa-solid fa-arrow-left"></i></button><h2 id="municipalityTitle">市区町村選択</h2><button type="button" id="closeMunicipalityBtn" class="close-btn" aria-label="閉じる"><i class="fa-solid fa-xmark"></i></button></div><div id="municipalityGrid" class="municipality-grid"></div></div></div>
   <!-- ルート投稿モーダル -->
 <div class="modal-backdrop" id="publishRouteModal">
   <div class="modal-sheet">
@@ -1403,14 +1404,14 @@
       <h2 id="stampDetailTitle" style="font-size:16px;">スタンプ帳詳細</h2>
       <button class="close-btn" id="closeStampDetailModalBtn" style="position:absolute; right:0;"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    
+
     <!-- スタンプ台紙（Supabaseの画像背景） -->
     <div id="stampBoardCanvas" class="stamp-board-canvas">
       <div id="stampCirclesGrid" class="stamp-circles-grid"></div>
     </div>
 
     <p id="stampDetailDesc" style="font-size:12px; color:var(--text-secondary); margin:12px 0; text-align:center;"></p>
-    
+
     <button id="detailCheckInBtn" class="btn-primary" style="width:100%; padding:10px;">
       <i class="fa-solid fa-location-crosshairs"></i> 現在地でチェックイン
     </button>
@@ -1506,7 +1507,7 @@
         <label>クリア報酬バッジ</label>
         <select id="storyRewardBadgeSelect"></select>
       </div>
-      
+
       <!-- 現物特典設定 -->
       <div class="form-group" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border-subtle);">
         <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
@@ -1573,7 +1574,7 @@
 =========================================== -->
 <div class="modal-backdrop story-fullscreen-modal" id="storyModal">
   <div class="story-screen-wrap" id="storyScreenWrap">
-    
+
     <!-- 背景画像レイヤー -->
     <div class="story-bg" id="storyBgLayer"></div>
 
@@ -1602,12 +1603,12 @@
          暗転ミッションレイヤー（GPSチェックイン ＆ 謎解き）
     =========================================== -->
     <div class="story-mission-overlay" id="storyMissionOverlay" style="display:none;">
-      
+
       <!-- 1. GPSチェックイン枠（スタンプ帳風の円形スロット） -->
       <div class="story-mission-card" id="storyCheckInBox" style="display:none;">
         <div class="mission-tag"><i class="fa-solid fa-location-dot"></i> CHECK IN MISSION</div>
         <div class="mission-desc">指定の場所へ訪れてチェックインしよう</div>
-        
+
         <div class="story-circle-slot" id="storySpotCircle">
           <img src="" id="storySpotImg" class="story-circle-img" onerror="this.src='https://via.placeholder.com/120?text=SPOT'">
           <div class="story-circle-name" id="storySpotName">目的地</div>
@@ -1626,7 +1627,7 @@
       <div class="story-mission-card" id="storyQuizBox" style="display:none;">
         <div class="mission-tag"><i class="fa-solid fa-key"></i> 謎解きミッション</div>
         <div class="quiz-question-box" id="storyQuizQuestion">問題文がここに表示されます</div>
-        
+
         <div class="quiz-input-group">
           <input type="text" id="storyQuizInput" placeholder="答え・キーワードを入力...">
           <button type="button" class="btn-primary" id="storyQuizSubmitBtn">解答する</button>
@@ -1694,8 +1695,9 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="camera.js?v=post-top-nearby300"></script>
-<script src="script.js?v=figma-route-feed-1"></script>
-<script src="route-ui.js?v=figma-route-feed-1"></script>
+<script src="script.js?v=figma-faithful-2"></script>
+<script src="route-ui.js?v=figma-faithful-2"></script>
+<script src="reference-ui.js?v=figma-faithful-2"></script>
 <script src="i18n.js?v=on-device"></script>
 </body>
 </html>

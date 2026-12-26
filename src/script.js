@@ -1100,8 +1100,7 @@ function setupNavigation() {
 
       navElements.forEach(n => n.classList.remove("active"));
       document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => el.classList.add("active"));
-      if (["tabProfile", "tabNotifications", "tabDiary", "tabStories", "tabAchievements", "tabAbout", "tabSettings"].includes(tabId)) document.querySelector('.mobile-bottom-nav [data-tab="tabMore"]')?.classList.add("active");
-      if (tabId === "tabRoutes") document.querySelector('.mobile-bottom-nav [data-tab="tabRouteHub"]')?.classList.add("active");
+      if (["tabProfile", "tabNotifications", "tabDiary", "tabStories", "tabAchievements", "tabAbout", "tabSettings", "tabArea", "tabRoutes"].includes(tabId)) document.querySelector('.mobile-bottom-nav [data-tab="tabMore"]')?.classList.add("active");
       tabPanes.forEach(p => p.classList.remove("active"));
       
       const targetPane = document.getElementById(tabId);
@@ -1115,6 +1114,7 @@ function setupNavigation() {
         const textLabel = item.textContent.replace(/^[^\w\u3000-\u30FF\u4E00-\u9FFF]+/, '').trim();
         pageTitle.textContent = textLabel || "OKATRI";
       }
+      syncReferenceNavigation(tabId);
 
       // ★ 画面に応じた切り替えバーの出し分け（ホーム・検索以外は非表示）
       const headerTabsBar = document.getElementById("headerTabsBar");
@@ -1434,6 +1434,8 @@ function openMobileDrawer() {
   document.getElementById("drawerOverlay").classList.add("show");
 }
 function updateMobileHeaderAction(tabId) {
+  const routeArea = document.getElementById("routeHubArea");
+  if (routeArea) routeArea.hidden = tabId !== "tabRouteHub" || routeHubFilter !== "area";
   const button = document.getElementById("mobileNotifyBellBtn");
   const icon = document.getElementById("mobileHeaderActionIcon");
   if (!button || !icon) return;
@@ -2213,67 +2215,10 @@ function renderDiscoverRoutes(query = "") {
 
 // ルート詳細モーダルを開く関数
 function openRouteDetail(route) {
-  const content = document.getElementById("routeDetailContent");
-  if (!content) return;
-
-  const spots = parseArray(route.spots);
-  const isMine = currentUser && currentUser.userId === route.user_id;
-
-  let spotsHtml = "";
-  if (spots.length > 0) {
-    spotsHtml = `
-      <ul class="timeline" style="margin-top:14px; margin-bottom:16px;">
-        ${spots.map(s => `
-          <li>
-            <b>${s.time ? routeText(s.time) + ' ' : ''}${routeText(s.name)}</b>${s.desc ? `<br><span style="color:var(--text-secondary); font-size:12px;">${routeText(s.desc)}</span>` : ''}
-          </li>
-        `).join('')}
-      </ul>
-    `;
-  }
-
-  const mapUrl = /^https:\/\/(www\.)?google\.com\/maps\//.test(route.map_url || route.mapUrl || '') ? (route.map_url || route.mapUrl) : '#';
-
-  content.innerHTML = `
-    <div style="font-size:11px; color:var(--primary-accent); font-weight:700; margin-bottom:4px;">${routeText(route.theme || '#モデルコース')}</div>
-    <h2 style="font-size:17px; font-weight:700; margin-bottom:8px;">${routeText(route.title)}</h2>
-    <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">作成者: @${routeText(route.author || '匿名')}</div>
-    <p style="font-size:13px; color:var(--text-primary); line-height:1.6; margin-bottom:16px;">${routeText(route.desc || '説明文はありません。')}</p>
-
-    <h3 class="sub-heading"><i class="fa-solid fa-route" style="color:var(--primary-accent);"></i> 巡回コース</h3>
-    ${spotsHtml}
-
-    <a href="${mapUrl}" target="_blank" class="btn-google-nav" style="margin-bottom:14px; text-decoration:none;">
-      <i class="fa-solid fa-arrow-up-right-from-square"></i> Googleマップでナビ開始
-    </a>
-
-    ${isMine ? `
-      <button id="deleteRouteBtn" class="btn-danger" style="width:100%; padding:9px; margin-top:10px;">
-        <i class="fa-regular fa-trash-can"></i> このルートを削除する
-      </button>
-    ` : ''}
-  `;
-
-  if (isMine) {
-    safeOnClick("deleteRouteBtn", async () => {
-      if (!confirm("この共有ルートを削除しますか？")) return;
-      sharedRoutesData = sharedRoutesData.filter(r => r.id !== route.id);
-      renderDiscoverRoutes();
-      renderRouteHub();
-      document.getElementById("routeDetailModal").classList.remove("show");
-
-      if (db) {
-        await db.from("shared_routes").delete().eq("id", route.id);
-      }
-      alert("ルートを削除しました。");
-    });
-  }
-
+  renderReferenceRouteDetail(route);
   document.getElementById("routeDetailModal").classList.add("show");
 }
-// ====================================================
-// 8. 相手プロフィール ＆ ブロック・ミュート
-// ====================================================
+
 function openUserProfile(userId, fallbackNickname) {
   const targetUser = allUsersData.find(u => u.user_id === userId) || { user_id: userId, nickname: fallbackNickname, bio: "岡山の旅を共有しています" };
   const modal = document.getElementById("userProfileModal");
@@ -5156,7 +5101,7 @@ function setupEventListeners() {
         if (btn) btn.textContent = "投稿中...";
 
         // ★ 説明文からハッシュタグを抽出し、説明本文からはハッシュタグを除去
-        const rawDesc = dIn ? dIn.value : "";
+        const rawDesc = [dIn ? dIn.value : "", document.getElementById("postHashtags")?.value || ""].filter(Boolean).join(" ");
         const autoTags = extractTagsFromText(rawDesc);
         const cleanDesc = removeTagsFromText(rawDesc); // 本文のみ
 
