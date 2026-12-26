@@ -1,0 +1,158 @@
+/* OKATRI: Figma の白・淡灰・ローズを基調にした画面 */
+:root { --bg-page:#f6f6f8; --text-primary:#262238; --text-secondary:#747583; --border-subtle:#e9e9ee; --radius-md:12px; --radius-lg:18px; }
+.app-main { max-width: 1180px; }
+.clean-card-box, .pickup-card, .news-section { border-radius: 18px; box-shadow: 0 8px 26px rgba(28,22,48,.035); }
+.btn-primary, .btn-secondary { border-radius: 12px; }
+.section-heading { letter-spacing: -.04em; }
+.desktop-sidebar { border-color: var(--border-subtle); }
+.desktop-sidebar .sidebar-post-btn { border-radius: 13px; }
+.desktop-sidebar .sidebar-item, .drawer-item { border-radius: 12px; }
+.header-feed-search { display:none; width:36px; height:36px; align-items:center; justify-content:center; padding:0; border:0; background:transparent; color:var(--text-primary); font-size:17px; cursor:pointer; z-index:2; }
+html:not(.home-classic) body:has(#tabPosts.active) .header-feed-search { display:flex; }
+html:not(.home-classic) body:has(#tabPosts.active) #mobileNotifyBellBtn { display:none; }
+html:not(.home-classic) body:has(#tabPosts.active) .header-title-centered { font-size:17px; font-weight:800; letter-spacing:.035em; }
+.mobile-header { background:var(--bg-surface); }
+.header-tabs-bar { background:var(--bg-surface); }
+.feed-tab-underline { white-space:nowrap; }
+.mobile-bottom-nav { height:calc(65px + var(--app-safe-bottom)); box-shadow:0 -5px 24px rgba(37,27,53,.05); }
+.mobile-bottom-nav .nav-item { gap:3px; font-size:10px; }
+.mobile-bottom-nav .nav-icon { font-size:19px; }
+.mobile-bottom-nav .nav-center-wrap { display:flex; flex-direction:column; align-items:center; gap:3px; }
+.mobile-bottom-nav .center-post-btn { position:static; width:38px; height:38px; border-radius:12px; box-shadow:0 5px 13px rgba(240,40,104,.2); }
+.nav-center-label { font-size:10px; color:var(--primary-accent); font-weight:700; }
+html:not(.home-classic) #tabPosts .hero-section { display:none; }
+html:not(.home-classic) #tabPosts .spot-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; width:100%; }
+html:not(.home-classic) #tabPosts .spot-card { aspect-ratio:3/4; border:0; border-radius:17px !important; box-shadow:0 5px 14px rgba(30,25,52,.08) !important; min-width:0; }
+html:not(.home-classic) #tabPosts .spot-card .card-img-wrap, html:not(.home-classic) #tabPosts .spot-card .carousel-container { aspect-ratio:3/4; }
+html:not(.home-classic) #tabPosts .card-overlay-gradient { padding:10px; background:linear-gradient(180deg,rgba(12,9,23,.25),transparent 37%,rgba(12,9,23,.15) 58%,rgba(12,9,23,.84)); }
+html:not(.home-classic) #tabPosts .card-overlay-title { font-size:clamp(13px,2.8vw,19px); line-height:1.25; }
+html:not(.home-classic) #tabPosts .card-overlay-tags { display:none; }
+html:not(.home-classic) #tabPosts .card-overlay-footer { flex-wrap:wrap; }
+html:not(.home-classic) #tabPosts .card-author-row { min-width:0; }
+html:not(.home-classic) #tabPosts .card-author-row span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html:not(.home-classic) #tabPosts .time-mode-banner { margin:0 0 14px; padding:5px 0; border:0; background:transparent; }
+html:not(.home-classic) #tabPosts .time-mode-banner #timeModeStatusLabel { font-size:11px; }
+@media (max-width:649px) {
+  html:not(.home-classic) #tabPosts .spot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  html:not(.home-classic) #tabPosts .spot-card { border-radius:13px !important; }
+  html:not(.home-classic) #tabPosts .card-author-row { font-size:10px; }
+  html:not(.home-classic) #tabPosts .card-actions-row { font-size:10px; }
+  .app-main { padding:14px 13px calc(84px + var(--app-safe-bottom)); }
+}
+@media (min-width:650px) {
+  html:not(.home-classic) #tabPosts .spot-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+}
+@media (min-width:1100px) {
+  html:not(.home-classic) #tabPosts .spot-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (min-width:900px) {
+  html:not(.home-classic) body:has(#tabPosts.active) .mobile-header { background:var(--bg-page); }
+  html:not(.home-classic) body:has(#tabPosts.active) .mobile-header-top { display:flex !important; max-width:1180px; margin:auto; padding:0 24px; height:56px; }
+  html:not(.home-classic) body:has(#tabPosts.active) .hamburger-btn { visibility:hidden; }
+  html:not(.home-classic) body:has(#tabPosts.active) .header-tabs-bar { background:var(--bg-page); }
+}
+
+/* 共有ルート */
+#tabRouteHub { max-width:850px; margin:0 auto; padding-bottom:20px; }
+.route-hub-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; margin:8px 0 22px; }
+.route-hub-eyebrow { display:block; color:var(--primary-accent); font-size:10px; font-weight:800; letter-spacing:.16em; margin-bottom:5px; }
+.route-hub-heading h2 { font-size:clamp(24px,4vw,34px); letter-spacing:-.05em; }
+.route-hub-heading p { margin-top:5px; color:var(--text-secondary); font-size:13px; }
+.route-post-link { display:inline-flex; align-items:center; gap:7px; flex:none; margin-top:8px; border:0; background:transparent; color:var(--primary-accent); font-size:13px; font-weight:800; cursor:pointer; }
+.route-hub-search { display:flex; align-items:center; gap:10px; height:44px; padding:0 14px; border-radius:13px; background:var(--bg-surface); border:1px solid var(--border-subtle); color:var(--text-muted); margin-bottom:17px; }
+.route-hub-search input { width:100%; border:0; outline:0; background:transparent; color:var(--text-primary); font-size:13px; }
+.route-hub-area { width:100%; min-height:42px; margin:-5px 0 16px; border:1px solid var(--border-subtle); border-radius:12px; padding:0 12px; color:var(--text-primary); background:var(--bg-surface); }
+.route-hub-area[hidden] { display:none; }
+.route-hub-list { display:grid; gap:13px; }
+.route-hub-card { padding:20px 22px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:18px; box-shadow:0 7px 21px rgba(24,17,41,.04); cursor:pointer; }
+.route-hub-card:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(24,17,41,.08); }
+.route-hub-card:focus-visible { outline:2px solid var(--primary-accent); outline-offset:2px; }
+.route-card-top, .route-card-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.route-card-area { color:var(--primary-accent); font-size:11px; font-weight:800; }
+.route-card-area i { margin-right:4px; }
+.route-favorite-btn { border:0; background:transparent; color:#a3a1ae; font-size:18px; cursor:pointer; padding:3px; }
+.route-favorite-btn.active { color:var(--primary-accent); }
+.route-hub-card h3 { margin:10px 0 6px; font-size:19px; color:#652a42; letter-spacing:-.03em; }
+.route-hub-card p { color:var(--text-secondary); font-size:12px; line-height:1.6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.route-card-path { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:16px 0; color:var(--text-secondary); font-size:11px; }
+.route-card-path span { background:var(--bg-page); padding:5px 9px; border-radius:7px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.route-card-path i { color:var(--primary-accent); font-size:10px; }
+.route-card-footer { border-top:1px solid var(--border-subtle); padding-top:13px; color:var(--text-muted); font-size:11px; }
+.route-card-footer i { margin-right:4px; }
+.route-hub-filters { position:sticky; bottom:0; display:flex; justify-content:center; gap:5px; margin-top:20px; padding:7px; border:1px solid var(--border-subtle); border-radius:16px; background:var(--bg-surface); box-shadow:0 5px 20px rgba(24,17,41,.05); z-index:2; }
+.route-hub-filters button { flex:1; min-height:39px; border:0; border-radius:11px; background:transparent; color:var(--text-secondary); font-size:12px; font-weight:700; cursor:pointer; }
+.route-hub-filters button.active { background:#ffeaf1; color:var(--primary-accent); }
+.route-hub-filters i { margin-right:5px; }
+.route-planner-link { display:flex; align-items:center; gap:10px; width:100%; margin-top:15px; padding:15px; border:1px solid var(--border-subtle); border-radius:14px; background:var(--bg-surface); color:var(--text-primary); font-weight:700; cursor:pointer; }
+.route-planner-link i:last-child { margin-left:auto; font-size:11px; color:var(--text-muted); }
+
+/* ルート新規作成 */
+#newRouteModal .new-route-sheet { width:min(94vw,680px); max-width:680px; max-height:min(90dvh,900px); overflow-y:auto; border-radius:20px; padding:26px; background:var(--bg-surface); }
+#newRouteModal .modal-header { position:sticky; top:-26px; z-index:2; background:var(--bg-surface); padding:0 0 17px; margin-bottom:20px; border-bottom:1px solid var(--border-subtle); }
+#newRouteModal .modal-header h2 { font-size:20px; letter-spacing:-.04em; }
+.new-route-section-title { padding-bottom:10px; margin:22px 0 16px; border-bottom:1px solid var(--border-subtle); font-size:15px; font-weight:800; color:var(--text-primary); }
+.new-route-section-title small { color:var(--text-muted); font-size:11px; font-weight:500; }
+.new-route-form-row { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+#newRouteForm .form-group label { font-size:12px; font-weight:700; }
+#newRouteForm :is(input,select,textarea) { width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:11px; outline:0; background:var(--bg-page); color:var(--text-primary); font-size:13px; }
+#newRouteForm :is(input,select,textarea):focus { border-color:var(--primary-accent); box-shadow:0 0 0 3px rgba(240,40,104,.1); }
+.new-route-spot-add { display:flex; gap:9px; }
+.new-route-spot-add button { flex:none; padding:0 16px; border:0; border-radius:11px; background:var(--primary-accent); color:#fff; font-weight:700; cursor:pointer; }
+.new-route-hint { margin:10px 0 14px; color:var(--text-muted); font-size:11px; }
+.new-route-stops { display:grid; gap:8px; }
+.new-route-stop { display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 9px; border-radius:11px; background:var(--bg-page); border:1px solid var(--border-subtle); }
+.new-route-stop-number { display:grid; place-items:center; flex:0 0 27px; height:27px; border-radius:50%; background:#ffe6ef; color:var(--primary-accent); font-size:12px; font-weight:800; }
+.new-route-stop-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:13px; font-weight:650; }
+.new-route-stop-controls { display:flex; }
+.new-route-stop-controls button { width:29px; height:29px; border:0; background:transparent; color:var(--text-secondary); cursor:pointer; }
+.new-route-stop-controls button:disabled { opacity:.3; cursor:default; }
+.new-route-error { min-height:20px; margin:12px 0; color:#c5224f; font-size:12px; }
+.new-route-submit { width:100%; min-height:47px; }
+@media (max-width:650px) {
+  #tabRouteHub { padding-bottom:12px; }
+  .route-hub-heading { margin:5px 0 18px; }
+  .route-hub-heading h2 { font-size:24px; }
+  .route-hub-heading p { font-size:11px; }
+  .route-post-link { font-size:11px; }
+  .route-hub-card { padding:16px; }
+  .route-hub-card h3 { font-size:16px; }
+  .route-hub-filters { bottom:5px; }
+  #newRouteModal { align-items:flex-start; }
+  #newRouteModal .new-route-sheet { width:100%; max-width:none; height:100dvh; max-height:100dvh; padding:calc(19px + var(--app-safe-top)) 18px calc(25px + var(--app-safe-bottom)); border:0; border-radius:0; }
+  #newRouteModal .modal-header { top:calc(-19px - var(--app-safe-top)); }
+  .new-route-form-row { grid-template-columns:1fr; gap:0; }
+}
+html.theme-dark .route-hub-card, html.theme-dark .route-hub-search, html.theme-dark .route-hub-filters, html.theme-dark .route-planner-link { background:var(--bg-surface); border-color:var(--border-subtle); }
+html.theme-dark .route-hub-card h3 { color:#ffc1d5; }
+html.theme-dark .route-hub-filters button.active, html.theme-dark .new-route-stop-number { background:#493040; }
+html.theme-dark #newRouteModal .new-route-sheet, html.theme-dark #newRouteModal .modal-header { background:var(--bg-surface); }
+
+/* 投稿フォームもフィードの明るい質感に合わせる。カメラと編集画面は撮影の視認性を維持する。 */
+#postModal { background:rgba(24,20,37,.55); justify-content:center; }
+#postModal .post-form-sheet { --bg-page:#f6f6f8; --bg-surface:#fff; --border-subtle:#e9e9ee; --border-focus:#d2d0d9; --text-primary:#262238; --text-secondary:#747583; --text-muted:#9996a4; color-scheme:light; background:#fff; color:var(--text-primary); border-color:var(--border-subtle); box-shadow:0 20px 60px rgba(28,19,46,.18); }
+#postModal .post-form-sheet .modal-header { background:#fff; border-color:var(--border-subtle); }
+#postModal .post-form-sheet .modal-header h2 { color:var(--text-primary); }
+#postModal .post-form-sheet .modal-header .close-btn { background:var(--bg-page); color:var(--text-primary); }
+#postModal .post-form-section { background:#fff; border-color:var(--border-subtle); box-shadow:0 5px 22px rgba(28,19,46,.035); }
+#postModal .post-form-section-icon { background:#fff0f5; color:var(--primary-accent); }
+#postModal .post-form-section-heading h3, #postModal .post-form-section .form-group label { color:var(--text-primary); }
+#postModal .post-form-step { color:var(--primary-accent); }
+#postModal .post-form-section :is(input:not([type="file"]),select,textarea) { background:var(--bg-page); color:var(--text-primary); border-color:var(--border-subtle); }
+#postModal .post-form-section :is(input,textarea)::placeholder { color:var(--text-muted); }
+#postModal .post-photo-actions button { background:var(--bg-page) !important; color:var(--text-primary); border-color:var(--border-subtle) !important; }
+#postModal .post-nearby { background:var(--bg-page); border-color:var(--border-subtle); }
+#postModal .ok-camera-spots button { background:#fff; color:var(--text-primary); border-color:var(--border-subtle); }
+#postModal .post-form-sheet .form-actions { background:#fff; border-color:var(--border-subtle); }
+#postModal .post-form-sheet .form-actions #cancelPostBtn { background:var(--bg-page); color:var(--text-primary); border-color:var(--border-subtle); }
+html.theme-dark #postModal .post-form-sheet { --bg-page:#101116; --bg-surface:#1c1e26; --border-subtle:#343744; --text-primary:#f5f6fa; --text-secondary:#b2b7c5; --text-muted:#8e95a7; color-scheme:dark; background:var(--bg-surface); }
+html.theme-dark #postModal .post-form-sheet .modal-header, html.theme-dark #postModal .post-form-sheet .form-actions, html.theme-dark #postModal .post-form-section { background:var(--bg-surface); }
+html.theme-dark #postModal .post-form-sheet .modal-header h2, html.theme-dark #postModal .post-form-section-heading h3, html.theme-dark #postModal .post-form-section .form-group label { color:var(--text-primary); }
+html.theme-dark #postModal .post-photo-actions button { color:var(--text-primary); }
+.more-menu-list { max-width:850px; margin:0 auto; display:grid; gap:9px; }
+#tabMore > .route-hub-heading { max-width:850px; margin-left:auto; margin-right:auto; }
+.more-item { display:flex; align-items:center; width:100%; gap:15px; min-height:60px; padding:0 18px; border:1px solid var(--border-subtle); border-radius:15px; background:var(--bg-surface); color:var(--text-primary); font-size:14px; font-weight:700; text-align:left; cursor:pointer; }
+.more-item > i:first-child { width:22px; text-align:center; color:var(--primary-accent); font-size:17px; }
+.more-item > span { flex:1; }
+.more-item > i:last-child { color:var(--text-muted); font-size:11px; }
+.more-item:hover { border-color:var(--primary-accent); }
+html.theme-dark .more-item { background:var(--bg-surface); border-color:var(--border-subtle); }

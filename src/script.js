@@ -601,6 +601,7 @@ async function initApp() {
   renderAnnouncements();
   renderPickups();
   renderRouteSpotCheckboxes();
+  renderRouteHub();
   renderUserSearch(allUsersData);
   updateMapMarkers();
   renderMyProfileSpots();
@@ -1088,7 +1089,7 @@ function renderNotificationsPage() {
 // 2. ナビゲーション
 // ====================================================
 function setupNavigation() {
-  const navElements = document.querySelectorAll(".sidebar-item, .mobile-bottom-nav .nav-item, .drawer-item");
+  const navElements = document.querySelectorAll(".sidebar-item, .mobile-bottom-nav .nav-item, .drawer-item, .more-item");
   const tabPanes = document.querySelectorAll(".tab-pane");
   const pageTitle = document.getElementById("pageTitle");
 
@@ -1099,6 +1100,8 @@ function setupNavigation() {
 
       navElements.forEach(n => n.classList.remove("active"));
       document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => el.classList.add("active"));
+      if (["tabProfile", "tabNotifications", "tabDiary", "tabStories", "tabAchievements", "tabAbout", "tabSettings"].includes(tabId)) document.querySelector('.mobile-bottom-nav [data-tab="tabMore"]')?.classList.add("active");
+      if (tabId === "tabRoutes") document.querySelector('.mobile-bottom-nav [data-tab="tabRouteHub"]')?.classList.add("active");
       tabPanes.forEach(p => p.classList.remove("active"));
       
       const targetPane = document.getElementById(tabId);
@@ -1143,6 +1146,8 @@ function setupNavigation() {
         }, 200);
       }
       if (tabId === "tabDiary") renderDiaryBook();
+      if (tabId === "tabRouteHub") renderRouteHub();
+      if (tabId === "tabSettings") openSettingsPage();
       if (tabId === "tabRoutes") renderRouteSpotCheckboxes();
       if (tabId === "tabAccounts") renderUserSearch(allUsersData);
       if (tabId === "tabAchievements") {
@@ -1366,6 +1371,24 @@ function showSettingsPanel(panel, openDetail = true) {
 }
 
 function initLocalDisplaySettings() {
+  const homeButtons = document.querySelectorAll("[data-home-choice]");
+  const applyHomeView = (choice) => {
+    const classic = choice === "classic";
+    document.documentElement.classList.toggle("home-classic", classic);
+    homeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.homeChoice === choice)));
+    document.getElementById("sortNewestBtn").textContent = classic ? "最新" : "保存済み";
+    document.getElementById("sortPopularBtn").textContent = classic ? "おすすめ" : "フィード";
+    currentSortMode = "popular";
+    document.getElementById("sortNewestBtn").classList.remove("active");
+    document.getElementById("sortFollowingBtn").classList.remove("active");
+    document.getElementById("sortPopularBtn").classList.add("active");
+    try { localStorage.setItem("okatri_home_view", choice); } catch (_) {}
+    if (postsData.length) applySortAndRender();
+  };
+  homeButtons.forEach(button => button.addEventListener("click", () => applyHomeView(button.dataset.homeChoice)));
+  let homeView = "modern";
+  try { homeView = localStorage.getItem("okatri_home_view") || "modern"; } catch (_) {}
+  applyHomeView(homeView === "classic" ? "classic" : "modern");
   const large = document.getElementById("settingsLargeText");
   const motion = document.getElementById("settingsReduceMotion");
   const themeButtons = document.querySelectorAll("[data-theme-choice]");
@@ -1954,6 +1977,8 @@ function applySortAndRender() {
     }
 
     list = interleaved;
+  } else if (currentSortMode === "saved") {
+    list = list.filter(p => currentUser && (currentUser.bookmarks || []).includes(p.id));
   } else if (currentSortMode === "following") {
     // ★ フォロー中のみ
     if (!currentUser || (currentUser.following || []).length === 0) {
@@ -1973,6 +1998,14 @@ function renderPosts(items) {
   if (!grid) return;
   grid.innerHTML = "";
   if (!items || items.length === 0) {
+    if (currentSortMode === "saved") {
+      grid.innerHTML = '<div class="empty-state">保存した投稿はまだありません。気になるスポットの保存ボタンを押してみましょう。</div>';
+      return;
+    }
+    if (currentSortMode === "following") {
+      grid.innerHTML = '<div class="empty-state">フォロー中の投稿はまだありません。</div>';
+      return;
+    }
     const label = currentActiveTimeMode === 'night' ? '夜版のおすすめスポット' : '朝・昼版のおすすめスポット';
     grid.innerHTML = `<div class="empty-state">${label}の投稿はまだありません。最初のスポットを投稿してみましょう。</div>`;
     return;
@@ -2192,20 +2225,20 @@ function openRouteDetail(route) {
       <ul class="timeline" style="margin-top:14px; margin-bottom:16px;">
         ${spots.map(s => `
           <li>
-            <b>${s.time ? s.time + ' ' : ''}${s.name}</b>${s.desc ? `<br><span style="color:var(--text-secondary); font-size:12px;">${s.desc}</span>` : ''}
+            <b>${s.time ? routeText(s.time) + ' ' : ''}${routeText(s.name)}</b>${s.desc ? `<br><span style="color:var(--text-secondary); font-size:12px;">${routeText(s.desc)}</span>` : ''}
           </li>
         `).join('')}
       </ul>
     `;
   }
 
-  const mapUrl = route.map_url || route.mapUrl || '#';
+  const mapUrl = /^https:\/\/(www\.)?google\.com\/maps\//.test(route.map_url || route.mapUrl || '') ? (route.map_url || route.mapUrl) : '#';
 
   content.innerHTML = `
-    <div style="font-size:11px; color:var(--primary-accent); font-weight:700; margin-bottom:4px;">${route.theme || '#モデルコース'}</div>
-    <h2 style="font-size:17px; font-weight:700; margin-bottom:8px;">${route.title}</h2>
-    <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">作成者: @${route.author || '匿名'}</div>
-    <p style="font-size:13px; color:var(--text-primary); line-height:1.6; margin-bottom:16px;">${route.desc || '説明文はありません。'}</p>
+    <div style="font-size:11px; color:var(--primary-accent); font-weight:700; margin-bottom:4px;">${routeText(route.theme || '#モデルコース')}</div>
+    <h2 style="font-size:17px; font-weight:700; margin-bottom:8px;">${routeText(route.title)}</h2>
+    <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">作成者: @${routeText(route.author || '匿名')}</div>
+    <p style="font-size:13px; color:var(--text-primary); line-height:1.6; margin-bottom:16px;">${routeText(route.desc || '説明文はありません。')}</p>
 
     <h3 class="sub-heading"><i class="fa-solid fa-route" style="color:var(--primary-accent);"></i> 巡回コース</h3>
     ${spotsHtml}
@@ -2226,6 +2259,7 @@ function openRouteDetail(route) {
       if (!confirm("この共有ルートを削除しますか？")) return;
       sharedRoutesData = sharedRoutesData.filter(r => r.id !== route.id);
       renderDiscoverRoutes();
+      renderRouteHub();
       document.getElementById("routeDetailModal").classList.remove("show");
 
       if (db) {
@@ -4433,6 +4467,7 @@ function setupEventListeners() {
       document.getElementById("publishRouteModal").classList.remove("show");
       
       renderDiscoverRoutes();
+      renderRouteHub();
     };
   }
   
@@ -4620,7 +4655,7 @@ function setupEventListeners() {
 
   // 最新
   safeOnClick("sortNewestBtn", () => {
-    currentSortMode = "newest";
+    currentSortMode = document.documentElement.classList.contains("home-classic") ? "newest" : "saved";
     visibleFeedCount = POSTS_PER_PAGE;
     updateFeedTabsUI("sortNewestBtn");
     applySortAndRender();
