@@ -58,6 +58,29 @@ function syncReferenceNavigation(tabId) {
   if (tabId === "tabProfile") document.getElementById("pageTitle").textContent = "マイプロフィール";
   if (tabId === "tabNotifications") document.getElementById("pageTitle").textContent = "お知らせ";
 }
+function decorateReferencePostDetail(item) {
+  const content = document.getElementById("detailContent");
+  document.querySelector("#detailModal .detail-nav-title").textContent = item.title || "投稿詳細";
+  const photo = content.firstElementChild;
+  const tags = content.querySelector(".tag-badge")?.parentElement || document.createElement("div");
+  tags.className = "reference-detail-tags";
+  const row = document.createElement("div"); row.className = "reference-detail-actions";
+  const actions = document.createElement("div"); actions.className = "reference-detail-action-buttons";
+  ["sharePostPlaneBtn", "detailBmBtn", "detailLikeBtn"].forEach(id => { const button = content.querySelector(`#${id}`); if (button) actions.append(button); });
+  row.append(tags, actions);
+  const author = content.querySelector("#detailUserBtn") || document.createElement("button");
+  author.id = "detailUserBtn"; author.type = "button"; author.className = "reference-detail-author"; author.textContent = item.nickname || "匿名";
+  author.removeAttribute("style");
+  const description = content.querySelector("p");
+  const meta = document.createElement("div"); meta.className = "reference-detail-meta";
+  meta.innerHTML = `<strong>住所</strong><span>${routeText(item.address || item.area || "岡山県")}</span><hr><strong>投稿者</strong><span>${routeText(item.nickname || "匿名")}</span><strong>投稿日時</strong><span>${routeText(item.date || "")}</span>`;
+  const extras = document.createElement("details"); extras.className = "reference-detail-extras";
+  const summary = document.createElement("summary"); summary.textContent = "詳細・その他の操作"; extras.append(summary);
+  ["openCommentsSheetBtn", "detailCommentCount", "detailLikeCountBtn", "setStartSpotBtn", "adminPickupBtn", "openEditPostBtn", "deletePostBtn", "reportPostBtn", "saveTravelMemoryBtn"].forEach(id => { const control = content.querySelector(`#${id}`); if (control) extras.append(control); });
+  const external = content.querySelector("a[target]"); if (external) extras.append(external);
+  const map = content.querySelector("iframe"); if (map) extras.append(map);
+  content.replaceChildren(photo, row, author, ...(description ? [description] : []), meta, extras);
+}
 function renderReferenceRouteDetail(route) {
   const entries = parseArray(route.spots), places = entries.filter(spot => spot.kind !== "transport");
   const content = document.getElementById("routeDetailContent");
@@ -71,6 +94,7 @@ function renderReferenceRouteDetail(route) {
   });
 }
 document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("referenceCameraBtn").addEventListener("click", () => window.OkCamera.open());
   document.querySelectorAll("[data-reference-settings]").forEach(button => button.addEventListener("click", () => { openSettingsPage(); showSettingsPanel(button.dataset.referenceSettings); }));
   document.getElementById("openDrawerBtn").addEventListener("click", () => {
     document.getElementById("referenceDrawerName").textContent = currentUser?.nickname || "マイプロフィール";

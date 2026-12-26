@@ -251,3 +251,34 @@ body:has(#tabRouteHub.active) .mobile-header-top:has(.route-hub-area:not([hidden
 .mobile-drawer .drawer-footer { margin-top:16px; padding:0; border:0; }
 .mobile-drawer .drawer-auth-btn { border:0; background:var(--reference-gray); color:var(--reference-ink); border-radius:5px; min-height:48px; text-align:left; padding-left:14px; }
 .mobile-drawer .drawer-auth-btn i { color:var(--primary-accent); margin-right:10px; }
+/* Existing route planner uses the same rose accent and simple fields. */
+#tabRoutes { --route-ink:var(--text-primary); --route-green:var(--primary-accent); }
+#tabRoutes .route-mode-tabs, #tabRoutes .route-selection-toolbar span, #tabRoutes .checkbox-container { background:var(--reference-gray); color:var(--text-primary); border-color:var(--border-subtle); }
+#tabRoutes .route-form-col > .clean-card-box, #tabRoutes #routePlaceholder, #tabRoutes #routeResultArea, #tabRoutes .route-picked-panel { border-radius:5px; background:var(--bg-surface); border-color:var(--border-subtle); box-shadow:none; }
+#tabRoutes .route-select-group > label { color:var(--text-primary); }
+#tabRoutes .route-select-group :is(input,select), #tabRoutes .route-picked-item { border-radius:4px; border-color:var(--border-subtle); background:var(--bg-surface); color:var(--reference-ink); }
+#tabRoutes .chip.active, #tabRoutes .route-picked-item::before, #tabRoutes #generateRouteBtn, #tabRoutes #generateAiRouteBtn, #tabRoutes .btn-google-nav { background:var(--primary-accent); border-color:var(--primary-accent); box-shadow:none; }
+#tabRoutes .checkbox-item input { accent-color:var(--primary-accent); }
+#tabRoutes .checkbox-item:hover { background:var(--reference-gray); }
+#tabRoutes #routePlaceholder > div:first-child { background:var(--reference-gray); color:var(--primary-accent) !important; }
+html:not(.home-classic) #tabPosts .card-overlay-bottom { margin-top:auto; }
+body:has(#tabRegion.active) #mobileNotifyBellBtn { visibility:hidden; }
+#detailModal .detail-top-nav { min-height:76px; border:0; }
+#detailModal .detail-top-nav .close-btn { left:20px; right:auto; }
+#detailModal .detail-top-nav .close-btn i::before { content:'\f0c9'; }
+#detailModal .detail-nav-title { max-width:75%; text-align:center; font-size:13px; color:var(--text-primary); }
+.reference-detail-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:3px 0 8px; }
+.reference-detail-tags { display:flex; gap:5px; flex-wrap:wrap; flex:1; margin:0 !important; }
+.reference-detail-tags .tag-badge { margin:0; padding:0; background:transparent; color:var(--primary-accent); font-size:10px; border:0; }
+.reference-detail-action-buttons { display:flex; gap:6px; align-items:center; }
+.reference-detail-action-buttons .insta-icon-btn { padding:0; font-size:16px; width:20px; height:23px; color:var(--reference-ink); }
+.reference-detail-action-buttons #detailLikeBtn.liked { color:var(--primary-accent); }
+.reference-detail-author { display:block; padding:0; margin:0 0 8px; border:0; background:transparent; color:var(--reference-ink); font-size:11px; cursor:pointer; text-align:left; }
+.reference-detail-meta { padding:10px; margin-top:14px; border-radius:5px; background:var(--reference-gray); color:var(--text-primary); font-size:9px; }
+.reference-detail-meta :is(strong,span) { display:block; }
+.reference-detail-meta hr { margin:5px 0; border:0; border-top:1px solid #aaa; }
+.reference-detail-extras { margin-top:18px; font-size:11px; color:var(--text-muted); }
+.reference-detail-extras summary { margin-bottom:12px; cursor:pointer; }
+.reference-detail-extras button { margin:4px; }
+.reference-detail-extras iframe { display:block; margin-top:10px; }
+#routeDetailModal .detail-top-nav::before { content:'ⓘ'; position:absolute; left:14px; color:var(--reference-ink); font-size:18px; }

@@ -1930,7 +1930,7 @@ function applySortAndRender() {
   }
 
   // 昼/夜フィルター
-  list = list.filter(p => isPostMatchTimeMode(p, currentActiveTimeMode));
+  if (document.documentElement.classList.contains("home-classic")) list = list.filter(p => isPostMatchTimeMode(p, currentActiveTimeMode));
 
   // ソートモードによる分岐
   if (currentSortMode === "popular") {
@@ -3331,6 +3331,7 @@ async function openDetail(item) {
     </div>
   `;
 
+  decorateReferencePostDetail(item);
   document.getElementById("detailModal").classList.add("show");
 
   // いいねしたユーザー一覧
@@ -3921,7 +3922,8 @@ function fetchBackgroundLocation() {
 // ====================================================
 // 「＋」ボタン用：OKATRIカメラを開く
 function handleOpenPostAction() {
-  window.OkCamera.open();
+  document.getElementById("postModal").classList.add("show");
+  document.getElementById("postForm").scrollTop = 0;
 }
 
 // ホームのボタン用：アルバムを開く（最大4枚）
@@ -6607,4 +6609,4 @@ safeOnClick("closeManageScenesModalBtn", () => {
 });
 
 // アプリ起動
-initApp();
+document.addEventListener("DOMContentLoaded", initApp);
