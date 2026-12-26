@@ -282,3 +282,7 @@ body:has(#tabRegion.active) #mobileNotifyBellBtn { visibility:hidden; }
 .reference-detail-extras button { margin:4px; }
 .reference-detail-extras iframe { display:block; margin-top:10px; }
 #routeDetailModal .detail-top-nav::before { content:'ⓘ'; position:absolute; left:14px; color:var(--reference-ink); font-size:18px; }
+@media(max-width:899px) {
+ body:has(#detailModal.show) .mobile-bottom-nav { z-index:10001; }
+ #detailModal .detail-content { padding-bottom:calc(83px + var(--app-safe-bottom)); }
+}

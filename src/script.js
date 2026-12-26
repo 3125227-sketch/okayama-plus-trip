@@ -1097,6 +1097,7 @@ function setupNavigation() {
     item.addEventListener("click", () => {
       const tabId = item.getAttribute("data-tab");
       if (!tabId) return;
+      document.getElementById("detailModal").classList.remove("show");
 
       navElements.forEach(n => n.classList.remove("active"));
       document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => el.classList.add("active"));
@@ -3922,6 +3923,7 @@ function fetchBackgroundLocation() {
 // ====================================================
 // 「＋」ボタン用：OKATRIカメラを開く
 function handleOpenPostAction() {
+  document.getElementById("detailModal").classList.remove("show");
   document.getElementById("postModal").classList.add("show");
   document.getElementById("postForm").scrollTop = 0;
 }
